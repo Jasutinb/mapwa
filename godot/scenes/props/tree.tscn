@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jqaqv"]
+albedo_color = Color(0.5176471, 0.41960785, 0.3137255, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_d888c"]
+material = SubResource("StandardMaterial3D_jqaqv")
+size = Vector3(0.48, 3.2, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7ot8u"]
+size = Vector3(0.48, 3.2, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_njeto"]
+albedo_color = Color(0.2627451, 0.50980395, 0.4392157, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_1jmaf"]
+material = SubResource("StandardMaterial3D_njeto")
+radius = 2.1
+height = 3.6
+radial_segments = 8
+rings = 4
+
+[node name="Tree" type="Node3D" unique_id=582281984]
+
+[node name="Trunk" type="StaticBody3D" parent="." unique_id=5266917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Trunk" unique_id=684033424]
+mesh = SubResource("BoxMesh_d888c")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trunk" unique_id=1055804741]
+shape = SubResource("BoxShape3D_7ot8u")
+
+[node name="Canopy" type="MeshInstance3D" parent="." unique_id=514257992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+mesh = SubResource("SphereMesh_1jmaf")

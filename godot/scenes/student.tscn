@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/student.gd" id="1_student"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4llia"]
+radius = 0.3
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y87o8"]
+albedo_color = Color(0.7372549, 0.20392157, 0.23529412, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4orpo"]
+material = SubResource("StandardMaterial3D_y87o8")
+size = Vector3(0.62, 0.7, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_txaf7"]
+albedo_color = Color(1, 0.87058824, 0.7058824, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rtvyc"]
+material = SubResource("StandardMaterial3D_txaf7")
+size = Vector3(0.48, 0.48, 0.43)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a44nb"]
+albedo_color = Color(0.16078432, 0.13725491, 0.16862746, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ndy7l"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.51, 0.13, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6x0n4"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.5, 0.25, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ji03t"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.05, 0.065, 0.025)
+
+[sub_resource type="BoxMesh" id="BoxMesh_45fxf"]
+material = SubResource("StandardMaterial3D_txaf7")
+size = Vector3(0.19, 0.65, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f6bik"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.05, 0.065, 0.025)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vtbyq"]
+material = SubResource("StandardMaterial3D_txaf7")
+size = Vector3(0.19, 0.65, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jl81m"]
+albedo_color = Color(0.20784314, 0.20784314, 0.68235296, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nwb4b"]
+material = SubResource("StandardMaterial3D_jl81m")
+size = Vector3(0.25, 0.7, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x32b4"]
+material = SubResource("StandardMaterial3D_jl81m")
+size = Vector3(0.25, 0.7, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rq0rn"]
+albedo_color = Color(0.77254903, 0.60784316, 0.34509805, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mnrjb"]
+material = SubResource("StandardMaterial3D_rq0rn")
+size = Vector3(0.43, 0.48, 0.2)
+
+[node name="Student" type="CharacterBody3D" unique_id=1353659598]
+script = ExtResource("1_student")
+collision_layer = 2
+floor_snap_length = 0.3
+
+[node name="BodyCollision" type="CollisionShape3D" parent="." unique_id=586418426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_4llia")
+
+[node name="Model" type="Node3D" parent="." unique_id=29014761]
+
+[node name="Shirt" type="MeshInstance3D" parent="Model" unique_id=990685256]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("BoxMesh_4orpo")
+
+[node name="Head" type="MeshInstance3D" parent="Model" unique_id=759226452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+mesh = SubResource("BoxMesh_rtvyc")
+
+[node name="HairTop" type="MeshInstance3D" parent="Model" unique_id=839309911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0.02)
+mesh = SubResource("BoxMesh_ndy7l")
+
+[node name="HairBack" type="MeshInstance3D" parent="Model" unique_id=305993234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.19)
+mesh = SubResource("BoxMesh_6x0n4")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Model" unique_id=455345127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.65, -0.22)
+mesh = SubResource("BoxMesh_ji03t")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model" unique_id=320784769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.02, 0)
+mesh = SubResource("BoxMesh_45fxf")
+
+[node name="RightEye" type="MeshInstance3D" parent="Model" unique_id=1539757218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.65, -0.22)
+mesh = SubResource("BoxMesh_f6bik")
+
+[node name="RightArm" type="MeshInstance3D" parent="Model" unique_id=978542802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.02, 0)
+mesh = SubResource("BoxMesh_vtbyq")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Model" unique_id=1658938350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.36, 0)
+mesh = SubResource("BoxMesh_nwb4b")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model" unique_id=1168055784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.36, 0)
+mesh = SubResource("BoxMesh_x32b4")
+
+[node name="Backpack" type="MeshInstance3D" parent="Model" unique_id=560278860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.26)
+mesh = SubResource("BoxMesh_mnrjb")
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1620895948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+
+[node name="SpringArm" type="SpringArm3D" parent="CameraPivot" unique_id=1865950469]
+transform = Transform3D(1, 0, 0, 0, 0.9553365, 0.29552022, 0, -0.29552022, 0.9553365, 0, 0, 0)
+spring_length = 5.5
+margin = 0.2
+
+[node name="Camera" type="Camera3D" parent="CameraPivot/SpringArm" unique_id=505335504]
+current = true
+fov = 68.0
+near = 0.1
