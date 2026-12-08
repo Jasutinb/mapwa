@@ -214,16 +214,25 @@ rendering backend to preview the integrated classroom, equipment, and menu UI.
 
 ## Export
 
-Install matching export templates in Godot under **Editor → Manage Export
-Templates**, then use **Project → Export** to add a Web or Windows Desktop preset.
-Export files to `godot/build/`, which is ignored by Git.
+Saved export presets live in `godot/export_presets.cfg` (`Web` and `Windows Desktop`).
+With Godot 4.7.2 export templates installed (under **Editor → Manage Export Templates**,
+or `.tools/godot/editor_data/export_templates/4.7.2.stable/` for the workspace portable build),
+export and package the Web build from the repository root:
 
-For Web, keep Compatibility rendering and disable thread support for simple
-static hosting. Serve the exported `index.html` over HTTP(S), not by double-clicking
-it. Android and iOS use their own export presets and platform SDK/toolchain setup.
-Native mobile and browser-on-mobile are separate test targets.
+```powershell
+./run-godot.ps1 -ExportWeb
+```
 
-Godot CI and itch.io publishing remain separate delivery work.
+This writes the Web build to `godot/build/web/` and archives `godot/build/mapwa-web.zip`
+(both ignored by Git). The `Web` preset uses Compatibility rendering with thread
+support disabled for simple static hosting (itch.io, GitHub Pages, Cloudflare Pages).
+Serve the exported `index.html` over HTTP(S), not by double-clicking it.
+
+Push a Web build to itch.io locally with `./run-deploy.ps1` (uses `butler`).
+`.github/workflows/ci-cd.yml` runs launcher and Godot checks, exports `mapwa-web.zip`,
+and deploys `master` builds to `jbautista/mapwa:web`. Android and iOS use their own
+export presets and platform SDK/toolchain setup; native mobile and browser-on-mobile
+remain separate test targets.
 
 ## First playtest
 

@@ -70,16 +70,15 @@ for reference while porting remaining features.
 
 ## Remaining for delivery
 
-- Commit the Godot source and launcher for reproducible checkout/builds.
-- Add saved export presets and reproducible export commands, with a pinned engine
-  and matching export templates. No `export_presets.cfg` is present.
-- Add Godot import, integration checks, launcher checks where appropriate, export,
-  and artifact validation to CI.
+- Implemented: Godot source and launcher committed; saved `Web` and `Windows Desktop`
+  export presets in `godot/export_presets.cfg`; reproducible `./run-godot.ps1 -ExportWeb`
+  command with artifact validation and zip packaging; pinned Godot 4.7.2 CI/CD workflow
+  in `.github/workflows/ci-cd.yml` running launcher checks, headless Godot suites,
+  Web export, and `master` itch.io deployment (`run-deploy.ps1`).
 - Validate the exported web game, browser input, rendering, loading, and performance
-  on desktop and physical phones. Headless gameplay checks do not cover these.
-- Configure production itch.io delivery to publish the Godot artifact and verify
-  the hosted game. Native Android/iOS packaging is separate work if those targets
-  are chosen.
+  on desktop and physical phones, and verify the live hosted itch.io build after merging
+  to `master`. Headless gameplay checks do not cover browser/device behavior.
+- Native Android/iOS packaging remains separate work if those targets are chosen.
 
 Visual completion also remains: character/environment art, building details,
 entrances and railings, and visible bench/airplane actions. The current geometric

@@ -39,10 +39,30 @@ Run the launcher process-boundary checks:
 ./godot/tests/launcher_test.ps1
 ```
 
+## Export and deploy
+
+Export a single-threaded Web build to `godot/build/web/` and package `godot/build/mapwa-web.zip`:
+
+```powershell
+./run-godot.ps1 -ExportWeb
+```
+
+Export and push the Web archive to itch.io (`jbautista/mapwa:web`, requires `butler` and authentication):
+
+```powershell
+./run-deploy.ps1
+```
+
+The GitHub Actions workflow in `.github/workflows/ci-cd.yml` runs launcher and Godot
+integration checks on PRs and `master` pushes, exports and uploads `mapwa-web.zip`,
+and deploys `master` builds to itch.io via `BUTLER_API_KEY`.
+
 ## Project structure
 
-- `godot/` — Godot 4 project (`scenes/`, `scripts/`, `tests/`, `tools/`, `docs/`).
-- `run-godot.ps1` — Windows launcher for playing, opening the editor, and running checks.
+- `godot/` — Godot 4 project (`scenes/`, `scripts/`, `tests/`, `tools/`, `docs/`, `export_presets.cfg`).
+- `run-godot.ps1` — Windows launcher for playing, opening the editor, running checks, and exporting Web builds.
+- `run-deploy.ps1` — Exports and pushes the Web archive to itch.io via `butler`.
+- `.github/workflows/ci-cd.yml` — Windows CI/CD pipeline for checks, Web export, and itch.io deployment.
 
 ## Contribution workflow
 
