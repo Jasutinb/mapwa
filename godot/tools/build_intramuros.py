@@ -1,0 +1,170 @@
+"""Author the explorable Intramuros district as editable scenes, with no runtime generation.
+
+The old Pygame room supplies stone paving, perimeter walls, cathedral landmark,
+bus, and school connection. This compressed layout is a gameplay adaptation.
+"""
+from pathlib import Path
+
+from build_campus import Scene, vec
+
+
+SCENES = Path(__file__).resolve().parents[1] / "scenes"
+EXTERNAL = '''[ext_resource type="Script" path="res://scripts/intramuros.gd" id="world"]
+[ext_resource type="Script" path="res://scripts/day_action.gd" id="action"]
+[ext_resource type="PackedScene" path="res://scenes/interaction_marker.tscn" id="marker"]
+[ext_resource type="PackedScene" path="res://scenes/props/bench.tscn" id="bench"]
+[ext_resource type="PackedScene" path="res://scenes/props/tree.tscn" id="tree"]
+'''
+
+
+def build():
+    s = Scene()
+    colors = {
+        "stone": (.62, .58, .49), "mortar": (.43, .41, .36),
+        "cream": (.88, .80, .65), "roof": (.45, .16, .12),
+        "wood": (.35, .23, .15), "glass": (.18, .29, .30),
+        "road": (.36, .36, .33), "green": (.36, .45, .27),
+        "blue": (.16, .35, .48), "ochre": (.76, .56, .31),
+    }
+    mats = {name: s.resource("StandardMaterial3D",
+                            f'albedo_color = Color({r}, {g}, {b}, 1)\nroughness = 0.9')
+            for name, (r, g, b) in colors.items()}
+    env = s.resource("Environment", (
+        'background_mode = 1\nbackground_color = Color(0.71, 0.82, 0.87, 1)\n'
+        'ambient_light_source = 3\nambient_light_color = Color(1, 0.94, 0.83, 1)\n'
+        'ambient_light_energy = 0.35\ntonemap_mode = 0'
+    ))
+    s.node("IntramurosWorld", parent=None, properties='script = ExtResource("world")')
+    s.node("Environment", "WorldEnvironment", properties=f'environment = {env}')
+    s.node("Sun", "DirectionalLight3D", properties=(
+        'rotation_degrees = Vector3(-58, -28, 0)\nlight_energy = 0.65\n'
+        'light_color = Color(1, 0.93, 0.82, 1)\nshadow_enabled = true\n'
+        'directional_shadow_max_distance = 115.0'
+    ))
+    # One flat collision surface avoids seams and raised curbs blocking the walk.
+    s.box("Ground", (0, -.15, 0), (84, .3, 84), mats["stone"])
+    s.box("SouthStreet", (0, .007, 26), (79, .014, 10), mats["road"], solid=False)
+    s.box("Plaza", (0, .009, 6), (36, .018, 28), mats["cream"], solid=False)
+    # Thin decorative mortar lines suggest stone courses without separate colliders.
+    for i in range(27):
+        z = -6 + i
+        s.box(f"PavingRow{i}", (0, .021, z), (36, .008, .035), mats["mortar"], solid=False)
+        for j in range(12):
+            x = -16.5 + j * 3 + (1.5 if i % 2 else 0)
+            if x < 18:
+                s.box(f"PavingJoint{i}_{j}", (x, .022, z + .5), (.035, .008, .97), mats["mortar"], solid=False)
+    for x in [-28, 28]:
+        s.box(f"Lane{x}", (x, .007, -2), (10, .014, 42), mats["cream"], solid=False)
+    for name, pos, size in [
+        ("NorthWall", (0, 2, -41), (82, 4, 2)),
+        ("SouthWall", (0, 2, 41), (82, 4, 2)),
+        ("WestWall", (-41, 2, 0), (2, 4, 84)),
+        ("EastWall", (41, 2, 0), (2, 4, 84)),
+    ]:
+        s.box(name, pos, size, mats["stone"])
+    for i in range(21):
+        s.box(f"NorthBattlement{i}", (-38 + i * 3.8, 4.35, -41), (1.7, .7, 2), mats["stone"])
+        s.box(f"WestBattlement{i}", (-41, 4.35, -38 + i * 3.8), (2, .7, 1.7), mats["stone"])
+
+    # Accessible west wall promenade, with a gentle collision ramp and visual treads.
+    s.box("WallWalk", (-36, 3, -11), (5, .4, 31), mats["stone"])
+    s.box("WallWalkOuterRail", (-38.5, 3.7, -11), (.22, 1.0, 30), mats["stone"])
+    s.box("WallWalkInnerRail", (-33.5, 3.7, -12), (.22, 1.0, 28), mats["stone"])
+    s.node("Ramp", properties='position = Vector3(-36, 1.505, 9.5)\nrotation = Vector3(0.309703, 0, 0)')
+    s.box("Slope", (0, 0, 0), (5, .2, 10.4995), mats["stone"], "Ramp")
+    # The ramp top at z=4.5 meets the promenade surface at y=3.2.
+    for i in range(20):
+        s.box(f"Tread{i}", (-36, .08 + i * .16, 14.2 - i * .5), (5, .08, .48), mats["cream"], solid=False)
+    s.label("WallSign", "WALL WALK", (-36, 2.3, 15.5))
+
+    s.node("Cathedral", properties='position = Vector3(0, 0, -20)')
+    s.box("Nave", (0, 5.5, -2), (18, 11, 22), mats["cream"], "Cathedral")
+    s.box("Cornice", (0, 10.8, -2), (19, .5, 23), mats["stone"], "Cathedral")
+    s.node("RoofLeft", parent="Cathedral", properties='position = Vector3(-4.5, 12.2, -2)\nrotation = Vector3(0, 0, 0.28)')
+    s.box("Tiles", (0, 0, 0), (9.8, .3, 23), mats["roof"], "Cathedral/RoofLeft", False)
+    s.node("RoofRight", parent="Cathedral", properties='position = Vector3(4.5, 12.2, -2)\nrotation = Vector3(0, 0, -0.28)')
+    s.box("Tiles", (0, 0, 0), (9.8, .3, 23), mats["roof"], "Cathedral/RoofRight", False)
+    for x in [-6, 0, 6]:
+        s.box(f"Portal{x}", (x, 2.1, 9.03), (2.6, 4.2, .12), mats["wood"], "Cathedral", False)
+        for side in [-1, 1]:
+            s.box(f"Frame{x}_{side}", (x + side * 1.55, 2.5, 9.16), (.35, 5, .4), mats["stone"], "Cathedral", False)
+        s.box(f"Lintel{x}", (x, 5, 9.16), (3.5, .4, .4), mats["stone"], "Cathedral", False)
+    disk = s.resource("CylinderMesh", f'material = {mats["glass"]}\ntop_radius = 1.4\nbottom_radius = 1.4\nheight = 0.16\nradial_segments = 24')
+    s.node("RoseWindow", "MeshInstance3D", "Cathedral", f'position = Vector3(0, 7.8, 9.08)\nrotation = Vector3(1.570796, 0, 0)\nmesh = {disk}')
+    for x in [-11, 11]:
+        tower = f"Tower{x}"
+        s.node(tower, parent="Cathedral", properties=f'position = {vec((x, 0, 6))}')
+        path = f"Cathedral/{tower}"
+        s.box("Base", (0, 6, 0), (4, 12, 5), mats["stone"], path)
+        s.box("BellOpening", (0, 13.2, 0), (4.1, 2.4, 5.1), mats["wood"], path, False)
+        for dx in [-1.7, 1.7]:
+            for dz in [-2.2, 2.2]:
+                s.box(f"Pillar{dx}_{dz}", (dx, 13.2, dz), (.6, 2.4, .6), mats["cream"], path)
+        s.box("Cap", (0, 14.5, 0), (4.8, .4, 5.8), mats["roof"], path)
+        s.box("CrossUpright", (0, 15.8, 0), (.18, 2.3, .18), mats["wood"], path, False)
+        s.box("CrossArm", (0, 16.2, 0), (1.25, .18, .18), mats["wood"], path, False)
+    s.label("CathedralSign", "CATHEDRAL FORECOURT", (0, 1.4, -6))
+
+    # Heritage shells give the lanes structure without claiming functioning shops.
+    for side in [-1, 1]:
+        for i, z in enumerate([-25, -12, 1]):
+            name = f"Heritage{side}_{i}"
+            x = side * 23
+            s.node(name, properties=f'position = {vec((x, 0, z))}')
+            s.box("Shell", (0, 3.5, 0), (7, 7, 10), mats["cream" if i % 2 else "ochre"], name)
+            s.box("Roof", (0, 7.2, 0), (8, .4, 11), mats["roof"], name)
+            for y in [2, 5]:
+                for dz in [-3, 0, 3]:
+                    s.box(f"Window{y}_{dz}", (-side * 3.56, y, dz), (.12, 1.7, 1.4), mats["glass"], name, False)
+            s.box("Awning", (-side * 4, 3.2, 0), (1.8, .2, 10.5), mats["roof"], name, False)
+    for i, (x, z) in enumerate([(-13, 9), (13, 9), (-13, -3), (13, -3)]):
+        s.box(f"Planter{i}", (x, .18, z), (3, .36, 3), mats["stone"])
+        s.node(f"Tree{i}", properties=f'position = {vec((x, .36, z))}', instance="tree")
+    for i, x in enumerate([-9, 9]):
+        s.node(f"Bench{i}", properties=f'position = {vec((x, 0, 13))}', instance="bench")
+    s.box("FountainBase", (0, .4, 5), (3.4, .8, 3.4), mats["stone"])
+    s.box("FountainWater", (0, .83, 5), (2.7, .06, 2.7), mats["blue"], solid=False)
+    s.box("FountainColumn", (0, 1.2, 5), (.7, .8, .7), mats["stone"])
+
+    # Parked bus is visible beside, rather than across, the walking route.
+    s.node("BusModel", properties='position = Vector3(-29, 0, 30)')
+    s.box("Body", (0, 1.6, 0), (10, 2.5, 3.2), mats["blue"], "BusModel")
+    s.box("Roof", (0, 2.95, 0), (10.2, .2, 3.4), mats["cream"], "BusModel")
+    for x in [-3.5, -1.2, 1.2, 3.5]:
+        s.box(f"Window{x}", (x, 2.15, -1.66), (1.8, 1.0, .1), mats["glass"], "BusModel", False)
+    for x in [-3, 3]:
+        for z in [-1.6, 1.6]:
+            s.box(f"Wheel{x}_{z}", (x, .5, z), (1.1, 1, .25), mats["wood"], "BusModel", False)
+    s.box("BusPole", (-29, 1.2, 21), (.15, 2.4, .15), mats["wood"])
+    s.label("BusSign", "BUS / HOME", (-29, 2.8, 21))
+    s.label("CampusSign", "MAPWA CAMPUS  >", (23, 2.5, 21))
+    # A visible approach arch identifies the scene connection before the boundary.
+    for z in [19.5, 28.5]:
+        s.box(f"CampusArchPost{z}", (28, 2.5, z), (1.2, 5, 1.2), mats["stone"])
+    s.box("CampusArchLintel", (28, 5.2, 24), (1.4, .6, 10.4), mats["cream"])
+    s.label("CampusArchLabel", "CAMPUS", (27.2, 4.6, 24), yaw=-1.570796)
+    s.label("StreetSign", "INTRAMUROS", (0, 2.8, 35))
+
+    def target(name, position, label, action_id=None, text=None):
+        props = f'position = {vec(position)}\ndisplay_name = "{label}"'
+        if action_id:
+            props += f'\nscript = ExtResource("action")\naction_id = "{action_id}"'
+        if text:
+            props += f'\ninteraction_text = "{text}"'
+        s.node(name, properties=props, instance="marker")
+
+    target("Bus", (-24, .1, 24), "Bus home / ₱20", "bus")
+    target("WalkHome", (-19, .1, 35), "Walk home / Free", "walk_home")
+    target("CampusRoad", (26, .1, 24), "Walk to campus / Free", "walk_campus")
+    target("CathedralView", (0, .1, -3), "Look at the cathedral", text="The cathedral rises above the quiet plaza. You take a moment before the campus rush.")
+    target("PlazaBench", (9, .1, 14.8), "Pause by the plaza bench", text="A patch of shade, an open plaza, and nowhere you need to rush. The campus can wait a little.")
+    target("WallView", (-36, 3.25, 3.6), "Look across Intramuros", text="From the old wall, the plaza and the road to campus stretch out below. You found this view by taking the long way around.")
+    s.node("Spawn", "Marker3D", properties='position = Vector3(-24, 0.1, 24)')
+    s.node("CampusSpawn", "Marker3D", properties='position = Vector3(24, 0.1, 24)')
+    content = "[gd_scene format=3]\n\n" + EXTERNAL + "\n"
+    content += "\n".join(s.resources) + "\n" + "\n".join(s.nodes)
+    (SCENES / "intramuros_world.tscn").write_text(content, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    build()

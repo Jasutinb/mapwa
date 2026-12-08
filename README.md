@@ -1,121 +1,76 @@
 # Mapwa
 
-Mapwa is a student-life RPG built with Python and `pygame-ce`. You balance a school day around classes, assignments, exams, quests, money, energy, stress, skills, and grade standing while moving between home and the Mapúa Intramuros campus.
+Mapwa is a third-person 3D student-life game built with Godot 4.7.2 (GDScript,
+Compatibility renderer) centered on freely exploring home, Intramuros, and the
+Mapúa campus.
 
-The project runs as a desktop game during development and is packaged for the browser with pygbag.
+Start at home with a playable day: collect Mom's daily allowance, pick up your
+notebook, Student ID, and bedroom equipment, take the bus to Intramuros, walk
+through the plaza and heritage streets to campus, pass the admission gate, study
+or join Classroom 101's daily lesson, return home, and sleep to advance the day.
 
-## Gameplay loop
-
-1. Prepare at home, collect important items, and talk with family.
-2. Commute to Intramuros and enter campus.
-3. Attend classes, study, practice skills, complete assignments, and take exams.
-4. Manage money, energy, stress, inventory, quests, and grade standing.
-5. Return home, sleep to advance the day, and continue from a local save.
-
-Current locations include the living room, bedroom, outside, Intramuros, school entrance, admin office, school, programming lab, electronics lab, library, and cafeteria.
-
-## Controls
-
-| Action | Desktop | Mobile |
-| --- | --- | --- |
-| Move | Arrow keys or `WASD` | Direction pad |
-| Interact / confirm | `E` | Action button |
-| Use inventory slots | `1`–`5` | Tap an inventory slot |
-| Open / close menu | `Esc` | Menu button |
-| Open / close Student Planner | `P` | Planner button |
-| Navigate menu choices | Arrow keys or `WASD` | Direction pad |
-
-The pause menu includes Save Game and Load Game. Desktop runs store progress in `mapwa-save.json`; browser builds use local storage when it is available.
-
-## Setup
-
-Mapwa requires Python 3.14 or newer and uses [uv](https://docs.astral.sh/uv/) for dependency management.
-
-```powershell
-uv sync --dev
-```
+See [godot/README.md](godot/README.md) for full controls, scene editing, and
+authoring details, and [godot/docs/migration-status.md](godot/docs/migration-status.md)
+for implemented features and remaining gameplay/release milestones.
 
 ## Run locally
 
-Start the desktop game:
+From the repository root on Windows:
 
 ```powershell
-uv run python main.py
+./run-godot.ps1
 ```
 
-Start it with automatic restart when Python files change:
+Open the project in the Godot editor:
 
 ```powershell
-uv run python watch.py
+./run-godot.ps1 -Editor
 ```
 
-The watcher enables the development loadout. Tests are excluded from its restart trigger.
-
-## Quality checks
-
-Run the same lint and test commands used by CI:
+Run the headless gameplay/input integration checks:
 
 ```powershell
-uv run pytest -n auto
-uv run ruff check .
+./run-godot.ps1 -Check
 ```
 
-On Windows, the repository helper runs both commands with dummy SDL drivers:
+Run the launcher process-boundary checks:
 
 ```powershell
-./run-checks.ps1
+./godot/tests/launcher_test.ps1
 ```
 
-## Browser build
+## Export and deploy
 
-Preview the pygbag build locally at `http://localhost:8000`:
+Export a single-threaded Web build to `godot/build/web/` and package `godot/build/mapwa-web.zip`:
 
 ```powershell
-uv run python -m pygbag --disable-sound-format-error main.py
+./run-godot.ps1 -ExportWeb
 ```
 
-Create the deployable `build/web.zip` archive on Windows:
+Export and push the Web archive to itch.io (`jbautista/mapwa:web`, requires `butler` and authentication):
 
 ```powershell
-./run-build.ps1
+./run-deploy.ps1
 ```
 
-The CI/CD workflow runs lint and tests, builds the web archive, and deploys successful `master` pushes to itch.io.
-
-## Roadmap
-
-### Implemented
-
-- Multi-room home, commute, Intramuros, and campus exploration.
-- Keyboard and mobile control parity for movement, interaction, inventory, and menus.
-- Inventory, money, transport fares, food purchases, and save/load persistence.
-- Day progression, class attendance, assignments, exams, energy, stress, and grade standing.
-- Programming, electronics, finance, commuting, health, and social skill progression.
-- First-day, Hello World, lost-calculator, and classmate activity quest flows.
-- Headless automated tests, pygbag packaging, and continuous deployment.
-
-### Planned next
-
-- Student planner menu for schedule, assignment, exam, and quest details.
-- Grade-standing rewards and clearer standing labels and consequences.
-- Exam-readiness warnings and a stronger first-day onboarding flow.
-- Smaller game-system modules to reduce the responsibilities in `Game`.
-
-Roadmap delivery is tracked in Notion and implemented through ticket-specific OpenSpec changes. Planned items can change as tickets are refined and approved.
+The GitHub Actions workflow in `.github/workflows/ci-cd.yml` runs launcher and Godot
+integration checks on PRs and `master` pushes, exports and uploads `mapwa-web.zip`,
+and deploys `master` builds to itch.io via `BUTLER_API_KEY`.
 
 ## Project structure
 
-- `main.py` — asynchronous game entry point.
-- `src/` — gameplay, state, UI, map, persistence, and manager modules.
-- `tests/` — deterministic pytest coverage configured for headless pygame.
-- `openspec/changes/` — active ticket proposals, task lists, and behavioral specs.
-- `openspec/changes/archive/` — completed ticket changes after merge and Notion closure.
-- `.github/workflows/ci-cd.yml` — Windows CI, web build, and deployment pipeline.
+- `godot/` — Godot 4 project (`scenes/`, `scripts/`, `tests/`, `tools/`, `docs/`, `export_presets.cfg`).
+- `run-godot.ps1` — Windows launcher for playing, opening the editor, running checks, and exporting Web builds.
+- `run-deploy.ps1` — Exports and pushes the Web archive to itch.io via `butler`.
+- `.github/workflows/ci-cd.yml` — Linux (`ubuntu-latest`) CI/CD pipeline for checks, Web export, and itch.io deployment.
 
 ## Contribution workflow
 
-Ticket work follows:
+The Notion ticket implementation workflow is paused until explicitly resumed.
+Current work follows:
 
-`Notion ticket → OpenSpec proposal/tasks/spec → approval → branch/worktree → implementation → tests → PR → verification comment → CI/CD → merge → Notion update → OpenSpec archive`
+`Conversation request and agreed scope → implementation → relevant tests → review and CI/CD when applicable`
 
-See [AGENTS.md](AGENTS.md) for the authoritative development, testing, control-parity, WebAssembly, visual-style, and ticket-workflow rules.
+Keep relevant plans and verification notes in project documentation or PRs.
+See [AGENTS.md](AGENTS.md) for the authoritative development, design,
+control-parity, testing, and workflow rules.

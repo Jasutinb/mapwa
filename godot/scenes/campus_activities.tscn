@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/exploration_world.gd" id="world"]
+[ext_resource type="Script" path="res://scripts/day_action.gd" id="action"]
+[ext_resource type="PackedScene" path="res://scenes/interaction_marker.tscn" id="marker"]
+[ext_resource type="PackedScene" path="res://scenes/mom.tscn" id="mom"]
+
+[ext_resource type="PackedScene" path="res://scenes/campus_admission.tscn" id="admission"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.37, 0.21, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(0.18, 0.37, 0.51, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
+albedo_color = Color(0.97, 0.93, 0.79, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(2.60000, 0.18000, 1.20000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(2.60000, 0.18000, 1.20000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(0.25000, 0.90000, 0.70000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(0.25000, 0.90000, 0.70000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+material = SubResource("StandardMaterial3D_3")
+size = Vector3(0.80000, 0.04000, 0.60000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+material = SubResource("StandardMaterial3D_2")
+size = Vector3(0.10000, 2.80000, 2.00000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_10"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(0.12000, 2.40000, 0.12000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(0.12000, 2.40000, 0.12000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+material = SubResource("StandardMaterial3D_2")
+size = Vector3(1.60000, 0.90000, 0.12000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_13"]
+size = Vector3(1.60000, 0.90000, 0.12000)
+
+[node name="DayActivities" type="Node3D"]
+
+
+[node name="Admission" parent="." instance=ExtResource("admission")]
+
+
+[node name="StudyDesk" type="StaticBody3D" parent="."]
+position = Vector3(-6.00000, 0.90000, -11.80000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="StudyDesk"]
+mesh = SubResource("BoxMesh_4")
+
+[node name="Collision" type="CollisionShape3D" parent="StudyDesk"]
+shape = SubResource("BoxShape3D_5")
+
+[node name="StudyDeskLeg" type="StaticBody3D" parent="."]
+position = Vector3(-6.00000, 0.45000, -11.80000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="StudyDeskLeg"]
+mesh = SubResource("BoxMesh_6")
+
+[node name="Collision" type="CollisionShape3D" parent="StudyDeskLeg"]
+shape = SubResource("BoxShape3D_7")
+
+[node name="StudyNotes" type="Node3D" parent="."]
+position = Vector3(-6.00000, 1.01000, -11.80000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="StudyNotes"]
+mesh = SubResource("BoxMesh_8")
+
+[node name="Study" parent="." instance=ExtResource("marker")]
+position = Vector3(-6.00000, 0.10000, -10.60000)
+script = ExtResource("action")
+action_id = "study"
+display_name = "Study / 10 energy / +10 XP"
+
+[node name="ClassroomDoor" type="Node3D" parent="."]
+position = Vector3(9.50000, 1.40000, -9.50000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ClassroomDoor"]
+mesh = SubResource("BoxMesh_9")
+
+[node name="ClassroomSign" type="Label3D" parent="."]
+position = Vector3(9.40000, 2.70000, -9.50000)
+rotation = Vector3(0, -1.5707963267948966, 0)
+text = "CLASSROOM 101"
+font_size = 40
+pixel_size = 0.009
+outline_size = 0
+modulate = Color(0.24, 0.16, 0.13, 1)
+
+[node name="Classroom" parent="." instance=ExtResource("marker")]
+position = Vector3(7.70000, 0.10000, -9.50000)
+script = ExtResource("action")
+action_id = "enter_classroom"
+display_name = "Enter Classroom 101"
+
+[node name="ClassroomReturn" type="Marker3D" parent="."]
+position = Vector3(7, 0.1, -9.5)
+
+[node name="BusPole" type="StaticBody3D" parent="."]
+position = Vector3(-24.50000, 1.20000, 33.00000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="BusPole"]
+mesh = SubResource("BoxMesh_10")
+
+[node name="Collision" type="CollisionShape3D" parent="BusPole"]
+shape = SubResource("BoxShape3D_11")
+
+[node name="BusSign" type="StaticBody3D" parent="."]
+position = Vector3(-24.50000, 2.25000, 33.00000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="BusSign"]
+mesh = SubResource("BoxMesh_12")
+
+[node name="Collision" type="CollisionShape3D" parent="BusSign"]
+shape = SubResource("BoxShape3D_13")
+
+[node name="BusLabel" type="Label3D" parent="."]
+position = Vector3(-24.50000, 2.25000, 33.09000)
+rotation = Vector3(0, 0, 0)
+text = "INTRAMUROS / BUS STOP"
+font_size = 40
+pixel_size = 0.009
+outline_size = 0
+modulate = Color(0.24, 0.16, 0.13, 1)
+
+[node name="Intramuros" parent="." instance=ExtResource("marker")]
+position = Vector3(-23.50000, 0.10000, 33.00000)
+script = ExtResource("action")
+action_id = "walk_intramuros"
+display_name = "Walk to Intramuros / Free"
+
+[node name="WalkHome" parent="." instance=ExtResource("marker")]
+position = Vector3(-23.50000, 0.10000, 37.00000)
+script = ExtResource("action")
+action_id = "walk_home"
+display_name = "Walk home / Free"

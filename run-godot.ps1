@@ -1,0 +1,164 @@
+param(
+    [switch]$Editor,
+    [switch]$Check,
+    [switch]$ExportWeb,
+    [string]$ExportDir,
+    [string]$GodotPath
+)
+
+$ErrorActionPreference = 'Stop'
+$knownEnvironmentWarnings = @(
+    'Failed to read the root certificate store',
+    'Failed to open ''user://logs/',
+    'Failed to open log file for writing'
+)
+
+function Test-GodotErrors($output) {
+    foreach ($line in $output) {
+        $text = "$line"
+        if ($text -notmatch '^(SCRIPT )?ERROR:') { continue }
+        $known = $false
+        foreach ($warning in $knownEnvironmentWarnings) {
+            if ($text -like "*$warning*") { $known = $true; break }
+        }
+        if (-not $known) { return $true }
+    }
+    return $false
+}
+
+function Invoke-GodotCaptured([string[]]$Arguments) {
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = @(& $GodotPath @Arguments 2>&1 | ForEach-Object { "$_" })
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+    $output | ForEach-Object { Write-Host $_ }
+    return @{
+        Output = $output
+        ExitCode = $exitCode
+    }
+}
+
+$projectPath = Join-Path $PSScriptRoot 'godot'
+if (-not $GodotPath) {
+    $portableFilter = if ($IsLinux -or $IsMacOS) { 'Godot_v4*_linux*' } else { 'Godot_v4*_console.exe' }
+    $portable = Get-ChildItem -Path (Join-Path $PSScriptRoot '.tools/godot') -Filter $portableFilter -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.zip' } | Select-Object -First 1
+    if ($portable) {
+        $GodotPath = $portable.FullName
+    } else {
+        $installed = Get-Command godot, godot4 -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($installed) { $GodotPath = $installed.Source }
+    }
+}
+if (-not $GodotPath) {
+    throw 'Godot 4 is required. Download the standard Windows build from https://godotengine.org/download/windows/ and pass -GodotPath <path-to-exe>.'
+}
+
+function Invoke-GodotImport {
+    $importResult = Invoke-GodotCaptured @('--headless', '--path', $projectPath, '--editor', '--import', '--quit')
+    if ($importResult.ExitCode -ne 0) { exit $importResult.ExitCode }
+    if (Test-GodotErrors $importResult.Output) { exit 1 }
+}
+
+if ($Check) {
+    Invoke-GodotImport
+
+    # A script error can stop a coroutine without making Godot exit. Bound each
+    # isolated suite and require its completion marker, rather than trusting exit
+    # code alone.
+    $testScripts = @(
+        'tests/test_movement_pc.gd',
+        'tests/test_movement_touch.gd',
+        'tests/test_world_traversal.gd',
+        'tests/test_campus_routes.gd',
+        'tests/test_interactions.gd',
+        'tests/test_scene_composition.gd',
+        'tests/test_day_pc.gd',
+        'tests/test_day_touch.gd',
+        'tests/test_day_routes.gd',
+        'tests/test_inventory_model.gd',
+        'tests/test_inventory_pc.gd',
+        'tests/test_inventory_touch.gd',
+        'tests/test_admission_pc.gd',
+        'tests/test_admission_touch.gd',
+        'tests/test_campus_entry_points.gd',
+        'tests/test_intramuros_model.gd',
+        'tests/test_intramuros_pc.gd',
+        'tests/test_intramuros_touch.gd',
+        'tests/test_classroom_model.gd',
+        'tests/test_classroom_pc.gd',
+        'tests/test_classroom_touch.gd',
+        'tests/test_equipment_model.gd',
+        'tests/test_equipment_pc.gd',
+        'tests/test_equipment_touch.gd',
+        'tests/test_pause_pc.gd',
+        'tests/test_pause_touch.gd'
+    )
+    foreach ($testScript in $testScripts) {
+        Write-Host "Running Godot suite: $testScript"
+        $testResult = Invoke-GodotCaptured @('--headless', '--path', $projectPath, '--max-fps', '60', '--quit-after', '7200', '--script', ('res://' + $testScript))
+        if ($testResult.ExitCode -ne 0) { exit $testResult.ExitCode }
+        if (Test-GodotErrors $testResult.Output) { exit 1 }
+        if (-not ($testResult.Output -match '^MAPWA_TEST_RESULT: PASS \([1-9][0-9]* checks\)$')) {
+            Write-Error "Godot exited without completing the gameplay checks in $testScript."
+            exit 1
+        }
+    }
+    exit 0
+} elseif ($ExportWeb) {
+    $presetsPath = Join-Path $projectPath 'export_presets.cfg'
+    if (-not (Test-Path -LiteralPath $presetsPath)) {
+        Write-Error "Missing export presets at $presetsPath."
+        exit 1
+    }
+
+    $buildRoot = [IO.Path]::GetFullPath((Join-Path $projectPath 'build'))
+    $webOutDir = if ($ExportDir) { [IO.Path]::GetFullPath($ExportDir) } else { Join-Path $buildRoot 'web' }
+    if (-not $webOutDir.StartsWith($buildRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        Write-Error "Refusing to clean export directory outside godot/build: $webOutDir"
+        exit 1
+    }
+    $webZipPath = if ($ExportDir) { "$webOutDir.zip" } else { Join-Path $buildRoot 'mapwa-web.zip' }
+
+    if (Test-Path -LiteralPath $webOutDir) {
+        Remove-Item -LiteralPath $webOutDir -Recurse -Force
+    }
+    if (Test-Path -LiteralPath $webZipPath) {
+        Remove-Item -LiteralPath $webZipPath -Force
+    }
+    New-Item -ItemType Directory -Path $webOutDir -Force | Out-Null
+
+    Invoke-GodotImport
+
+    $exportTarget = Join-Path $webOutDir 'index.html'
+    Write-Host "Exporting Godot Web build to $exportTarget"
+    $exportResult = Invoke-GodotCaptured @('--headless', '--path', $projectPath, '--export-release', 'Web', $exportTarget)
+    if ($exportResult.ExitCode -ne 0) { exit $exportResult.ExitCode }
+    if (Test-GodotErrors $exportResult.Output) { exit 1 }
+
+    $requiredFiles = @('index.html', 'index.js', 'index.wasm', 'index.pck')
+    foreach ($fileName in $requiredFiles) {
+        $artifactPath = Join-Path $webOutDir $fileName
+        if (-not (Test-Path -LiteralPath $artifactPath) -or (Get-Item -LiteralPath $artifactPath).Length -le 0) {
+            Write-Error "Web export is missing required non-empty artifact: $artifactPath"
+            exit 1
+        }
+    }
+
+    Compress-Archive -Path (Join-Path $webOutDir '*') -DestinationPath $webZipPath -Force
+    if (-not (Test-Path -LiteralPath $webZipPath) -or (Get-Item -LiteralPath $webZipPath).Length -le 0) {
+        Write-Error "Failed to create web export archive at $webZipPath"
+        exit 1
+    }
+
+    Write-Host "Created web export archive: $webZipPath"
+    exit 0
+} elseif ($Editor) {
+    & $GodotPath --path $projectPath --editor
+} else {
+    & $GodotPath --path $projectPath
+}
+exit $LASTEXITCODE

@@ -1,0 +1,167 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/exploration_hud.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/exploration_input.gd" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="HeadingStyle"]
+bg_color = Color(0.95, 0.96, 0.91, 0.88)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[node name="ExplorationHud" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="ExplorationInput" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Presentation" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HeadingBackdrop" type="Panel" parent="Presentation"]
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 16.0
+offset_right = -18.0
+offset_bottom = 101.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HeadingStyle")
+
+[node name="Title" type="Label" parent="Presentation"]
+offset_left = 30.0
+offset_top = 24.0
+offset_right = 395.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.149, 0.235, 0.263, 1)
+theme_override_font_sizes/font_size = 28
+text = "MAPWA  /  AFTER CLASS"
+
+[node name="Observation" type="Label" parent="Presentation"]
+offset_left = 30.0
+offset_top = 62.0
+offset_right = 753.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.149, 0.235, 0.263, 1)
+theme_override_font_sizes/font_size = 19
+text = "The courtyard  /  Class is over. Take the long way home."
+
+[node name="Hint" type="Label" parent="Presentation"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -42.0
+offset_right = 900.0
+offset_bottom = -18.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0.149, 0.235, 0.263, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 17
+text = "WASD / arrows  ·  Shift run  ·  Space jump  ·  Hold right mouse + drag to look"
+
+[node name="Interaction" type="Label" parent="Presentation"]
+anchors_preset = 12
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -104.0
+offset_right = 210.0
+offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.12, 0.14, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "E  Talk to Mila"
+horizontal_alignment = 1
+visible = false
+
+[node name="DayStatus" type="Label" parent="Presentation"]
+anchor_right = 1.0
+offset_left = 30.0
+offset_top = 94.0
+offset_right = -30.0
+offset_bottom = 119.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.149, 0.235, 0.263, 1)
+theme_override_font_sizes/font_size = 18
+visible = false
+
+[node name="Objective" type="Label" parent="Presentation"]
+anchor_right = 1.0
+offset_left = 30.0
+offset_top = 126.0
+offset_right = -30.0
+offset_bottom = 152.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.38, 0.20, 0.12, 1)
+theme_override_font_sizes/font_size = 18
+visible = false
+
+[node name="DialogueBackdrop" type="Panel" parent="Presentation"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -475.0
+offset_top = -286.0
+offset_right = 400.0
+offset_bottom = -142.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HeadingStyle")
+visible = false
+
+[node name="Dialogue" type="Label" parent="Presentation"]
+anchors_preset = 12
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -455.0
+offset_top = -272.0
+offset_right = 380.0
+offset_bottom = -189.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.149, 0.235, 0.263, 1)
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 2
+visible = false
+
+[node name="DialogueHelp" type="Label" parent="Presentation"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -455.0
+offset_top = -181.0
+offset_right = 380.0
+offset_bottom = -154.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.38, 0.20, 0.12, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+visible = false

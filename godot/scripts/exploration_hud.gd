@@ -1,0 +1,60 @@
+extends CanvasLayer
+
+const InputController = preload("res://scripts/exploration_input.gd")
+const DESKTOP_HINT := "WASD / arrows · Shift run · Space jump · E interact · I backpack · Right-drag to look"
+const TOUCH_HINT := "Left stick to move · RUN / JUMP / ACT · BAG backpack · Drag right side to look"
+const DaySession = preload("res://scripts/day_session.gd")
+
+@onready var controls: InputController = $ExplorationInput
+@onready var hint: Label = $Presentation/Hint
+@onready var observation: Label = $Presentation/Observation
+@onready var interaction: Label = $Presentation/Interaction
+@onready var dialogue: Label = $Presentation/Dialogue
+var dialogue_text := ""
+var confirming := false
+
+func _ready() -> void:
+	controls.input_mode_changed.connect(show_input_mode)
+	show_input_mode(controls.touch_visible)
+
+func show_input_mode(touch_enabled: bool) -> void:
+	hint.text = TOUCH_HINT if touch_enabled else DESKTOP_HINT
+	if controls.pause_enabled:
+		hint.text += " · MENU pause" if touch_enabled else " · Esc pause"
+	if controls.dialogue_active:
+		show_dialogue_help(confirming)
+	if touch_enabled and interaction.text.begins_with("E  "):
+		interaction.text = interaction.text.replace("E  ", "ACT  ")
+
+func show_observation(text: String) -> void:
+	if observation.text != text:
+		observation.text = text
+
+func show_interaction(prompt: String, text: String) -> void:
+	dialogue_text = text
+	interaction.text = prompt.replace("E  ", "ACT  ") if controls.touch_visible else prompt
+	interaction.visible = not prompt.is_empty()
+	dialogue.text = text
+	dialogue.visible = not text.is_empty()
+	controls.dialogue_active = dialogue.visible
+	$Presentation/DialogueBackdrop.visible = dialogue.visible
+	$Presentation/DialogueHelp.visible = dialogue.visible
+	if not dialogue.visible:
+		confirming = false
+
+func show_dialogue_help(confirm: bool) -> void:
+	confirming = confirm
+	var action := "Confirm sleep" if confirm else "Continue"
+	var dismissal := "Cancel" if confirm else "Close"
+	$Presentation/DialogueHelp.text = ("ACT · %s     BACK · %s" if controls.touch_visible else "E · %s     Esc · %s") % [action, dismissal]
+
+func show_day(session: DaySession) -> void:
+	$Presentation/Title.text = "MAPWA  /  STUDENT LIFE"
+	$Presentation/HeadingBackdrop.offset_bottom = 165.0
+	$Presentation/DayStatus.visible = true
+	$Presentation/Objective.visible = true
+	var backpack := session.inventory.summary()
+	$Presentation/DayStatus.text = "Day %d   ·   ₱%d   ·   Energy %d/100   ·   Study XP %d   ·   Backpack: %s" % [session.day, session.money, session.energy, session.academic_xp, backpack]
+	if session.temporary_pass_day == session.day:
+		$Presentation/DayStatus.text += "   ·   Pass: today"
+	$Presentation/Objective.text = session.objective()

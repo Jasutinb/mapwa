@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/campus_student.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/day_action.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="Blouse"]
+albedo_color = Color(0.66, 0.26, 0.38, 1)
+
+[node name="Mom" instance=ExtResource("1")]
+script = ExtResource("2")
+display_name = "Talk to Mom"
+action_id = "allowance"
+
+[node name="Shirt" parent="Model" index="0"]
+material_override = SubResource("Blouse")
+
+[node name="Name" parent="." index="1"]
+text = "MOM"
+
+[editable path="Model"]
