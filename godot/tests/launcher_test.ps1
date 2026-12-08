@@ -108,3 +108,4 @@ try {
     }
 }
 Write-Host "Launcher checks: $($cases.Count) passed"
+exit 0

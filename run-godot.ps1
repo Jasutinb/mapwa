@@ -44,7 +44,8 @@ function Invoke-GodotCaptured([string[]]$Arguments) {
 
 $projectPath = Join-Path $PSScriptRoot 'godot'
 if (-not $GodotPath) {
-    $portable = Get-ChildItem -Path (Join-Path $PSScriptRoot '.tools/godot') -Filter 'Godot_v4*_console.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $portableFilter = if ($IsLinux -or $IsMacOS) { 'Godot_v4*_linux*' } else { 'Godot_v4*_console.exe' }
+    $portable = Get-ChildItem -Path (Join-Path $PSScriptRoot '.tools/godot') -Filter $portableFilter -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.zip' } | Select-Object -First 1
     if ($portable) {
         $GodotPath = $portable.FullName
     } else {

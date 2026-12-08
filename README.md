@@ -62,7 +62,7 @@ and deploys `master` builds to itch.io via `BUTLER_API_KEY`.
 - `godot/` — Godot 4 project (`scenes/`, `scripts/`, `tests/`, `tools/`, `docs/`, `export_presets.cfg`).
 - `run-godot.ps1` — Windows launcher for playing, opening the editor, running checks, and exporting Web builds.
 - `run-deploy.ps1` — Exports and pushes the Web archive to itch.io via `butler`.
-- `.github/workflows/ci-cd.yml` — Windows CI/CD pipeline for checks, Web export, and itch.io deployment.
+- `.github/workflows/ci-cd.yml` — Linux (`ubuntu-latest`) CI/CD pipeline for checks, Web export, and itch.io deployment.
 
 ## Contribution workflow
 

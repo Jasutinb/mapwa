@@ -17,15 +17,15 @@ env:
   GODOT_VERSION: "4.7.2"
   GODOT_RELEASE: "4.7.2-stable"
   GODOT_TEMPLATE_DIR: "4.7.2.stable"
-  GODOT_WIN64_ZIP: "Godot_v4.7.2-stable_win64.exe.zip"
-  GODOT_WIN64_SHA512: "83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993"
+  GODOT_LINUX_ZIP: "Godot_v4.7.2-stable_linux.x86_64.zip"
+  GODOT_LINUX_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
   GODOT_TEMPLATES_TPZ: "Godot_v4.7.2-stable_export_templates.tpz"
   GODOT_TEMPLATES_SHA512: "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079"
 
 jobs:
   checks:
     name: Launcher and Godot gameplay checks
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Check out repository
@@ -40,25 +40,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .tools/godot
-          key: godot-win64-${{ env.GODOT_RELEASE }}-v1
+          key: godot-linux-x86_64-${{ env.GODOT_RELEASE }}-v1
 
       - name: Install pinned Godot editor
         if: steps.cache-godot.outputs.cache-hit != 'true'
-        shell: pwsh
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          $godotDir = Join-Path $PWD '.tools/godot'
-          New-Item -ItemType Directory -Path $godotDir -Force | Out-Null
-          $zipPath = Join-Path $env:RUNNER_TEMP $env:GODOT_WIN64_ZIP
-          $url = "https://github.com/godotengine/godot/releases/download/$($env:GODOT_RELEASE)/$($env:GODOT_WIN64_ZIP)"
-          curl.exe -fSL --retry 3 -o $zipPath $url
-          if ($LASTEXITCODE -ne 0) { throw "Failed to download Godot editor" }
-          $actualSha = (Get-FileHash -Algorithm SHA512 -LiteralPath $zipPath).Hash.ToLowerInvariant()
-          if ($actualSha -ne $env:GODOT_WIN64_SHA512) {
-            throw "Godot editor SHA-512 mismatch: expected $($env:GODOT_WIN64_SHA512), got $actualSha"
-          }
-          Expand-Archive -LiteralPath $zipPath -DestinationPath $godotDir -Force
-          New-Item -ItemType File -Path (Join-Path $godotDir '_sc_') -Force | Out-Null
+          set -euo pipefail
+          mkdir -p .tools/godot
+          zip_path="${RUNNER_TEMP}/${GODOT_LINUX_ZIP}"
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/${GODOT_LINUX_ZIP}"
+          curl -fSL --retry 3 -o "${zip_path}" "${url}"
+          echo "${GODOT_LINUX_SHA512}  ${zip_path}" | sha512sum -c -
+          unzip -o "${zip_path}" -d .tools/godot
+          chmod +x .tools/godot/Godot_v*_linux.x86_64
+          touch .tools/godot/_sc_
+          rm -f "${zip_path}"
 
       - name: Run Godot integration checks
         shell: pwsh
@@ -66,7 +63,7 @@ jobs:
 
   export-web:
     name: Export Web build
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     needs: checks
 
     steps:
@@ -78,54 +75,31 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .tools/godot
-          key: godot-win64-web-${{ env.GODOT_RELEASE }}-v1
+          key: godot-linux-x86_64-web-${{ env.GODOT_RELEASE }}-v1
 
       - name: Install pinned Godot editor and Web export templates
         if: steps.cache-godot-web.outputs.cache-hit != 'true'
-        shell: pwsh
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          $godotDir = Join-Path $PWD '.tools/godot'
-          $templateDir = Join-Path $godotDir "editor_data/export_templates/$($env:GODOT_TEMPLATE_DIR)"
-          New-Item -ItemType Directory -Path $templateDir -Force | Out-Null
+          set -euo pipefail
+          template_dir=".tools/godot/editor_data/export_templates/${GODOT_TEMPLATE_DIR}"
+          mkdir -p "${template_dir}"
 
-          $editorZip = Join-Path $env:RUNNER_TEMP $env:GODOT_WIN64_ZIP
-          $editorUrl = "https://github.com/godotengine/godot/releases/download/$($env:GODOT_RELEASE)/$($env:GODOT_WIN64_ZIP)"
-          curl.exe -fSL --retry 3 -o $editorZip $editorUrl
-          if ($LASTEXITCODE -ne 0) { throw "Failed to download Godot editor" }
-          $editorSha = (Get-FileHash -Algorithm SHA512 -LiteralPath $editorZip).Hash.ToLowerInvariant()
-          if ($editorSha -ne $env:GODOT_WIN64_SHA512) {
-            throw "Godot editor SHA-512 mismatch"
-          }
-          Expand-Archive -LiteralPath $editorZip -DestinationPath $godotDir -Force
-          New-Item -ItemType File -Path (Join-Path $godotDir '_sc_') -Force | Out-Null
+          editor_zip="${RUNNER_TEMP}/${GODOT_LINUX_ZIP}"
+          editor_url="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/${GODOT_LINUX_ZIP}"
+          curl -fSL --retry 3 -o "${editor_zip}" "${editor_url}"
+          echo "${GODOT_LINUX_SHA512}  ${editor_zip}" | sha512sum -c -
+          unzip -o "${editor_zip}" -d .tools/godot
+          chmod +x .tools/godot/Godot_v*_linux.x86_64
+          touch .tools/godot/_sc_
+          rm -f "${editor_zip}"
 
-          $tpzPath = Join-Path $env:RUNNER_TEMP $env:GODOT_TEMPLATES_TPZ
-          $tpzUrl = "https://github.com/godotengine/godot/releases/download/$($env:GODOT_RELEASE)/$($env:GODOT_TEMPLATES_TPZ)"
-          curl.exe -fSL --retry 3 -o $tpzPath $tpzUrl
-          if ($LASTEXITCODE -ne 0) { throw "Failed to download Godot export templates" }
-          $tpzSha = (Get-FileHash -Algorithm SHA512 -LiteralPath $tpzPath).Hash.ToLowerInvariant()
-          if ($tpzSha -ne $env:GODOT_TEMPLATES_SHA512) {
-            throw "Godot templates SHA-512 mismatch"
-          }
-
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [System.IO.Compression.ZipFile]::OpenRead($tpzPath)
-          try {
-            foreach ($entry in $zip.Entries) {
-              if (-not $entry.FullName.StartsWith('templates/')) { continue }
-              $rel = $entry.FullName.Substring('templates/'.Length)
-              if (-not $rel -or $entry.FullName.EndsWith('/')) { continue }
-              if ($rel -match '^(web_|version\.txt)') {
-                $outPath = Join-Path $templateDir $rel
-                New-Item -ItemType Directory -Path (Split-Path -Parent $outPath) -Force | Out-Null
-                [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $outPath, $true)
-              }
-            }
-          } finally {
-            $zip.Dispose()
-          }
-          Remove-Item -LiteralPath $tpzPath -Force
+          tpz_path="${RUNNER_TEMP}/${GODOT_TEMPLATES_TPZ}"
+          tpz_url="https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/${GODOT_TEMPLATES_TPZ}"
+          curl -fSL --retry 3 -o "${tpz_path}" "${tpz_url}"
+          echo "${GODOT_TEMPLATES_SHA512}  ${tpz_path}" | sha512sum -c -
+          unzip -j -o "${tpz_path}" 'templates/web_*' 'templates/version.txt' -d "${template_dir}"
+          rm -f "${tpz_path}"
 
       - name: Export and package Web build
         shell: pwsh
@@ -140,7 +114,7 @@ jobs:
 
   deploy-itch:
     name: Deploy to itch.io
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     needs: export-web
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
 
@@ -158,22 +132,20 @@ jobs:
           path: godot/build
 
       - name: Install Butler
-        shell: pwsh
+        shell: bash
         run: |
-          if (-not $env:BUTLER_API_KEY) {
-            throw "BUTLER_API_KEY secret is not set."
-          }
-
-          $butlerZip = Join-Path $env:RUNNER_TEMP "butler.zip"
-          $butlerDir = Join-Path $env:RUNNER_TEMP "butler"
-
-          Invoke-WebRequest `
-            -Uri "https://broth.itch.zone/butler/windows-amd64/LATEST/archive/default" `
-            -OutFile $butlerZip
-
-          Expand-Archive -Path $butlerZip -DestinationPath $butlerDir -Force
-          Add-Content -Path $env:GITHUB_PATH -Value $butlerDir
-          & (Join-Path $butlerDir "butler.exe") -V
+          set -euo pipefail
+          if [ -z "${BUTLER_API_KEY:-}" ]; then
+            echo "BUTLER_API_KEY secret is not set." >&2
+            exit 1
+          fi
+          butler_zip="${RUNNER_TEMP}/butler.zip"
+          butler_dir="${RUNNER_TEMP}/butler"
+          curl -fSL --retry 3 -o "${butler_zip}" "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default"
+          unzip -o "${butler_zip}" -d "${butler_dir}"
+          chmod +x "${butler_dir}/butler"
+          echo "${butler_dir}" >> "${GITHUB_PATH}"
+          "${butler_dir}/butler" -V
 
       - name: Deploy Web archive to itch.io
         shell: pwsh
