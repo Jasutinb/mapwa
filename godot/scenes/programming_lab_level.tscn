@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/campus.gd" id="level"]
+[ext_resource type="PackedScene" path="res://scenes/programming_lab_world.tscn" id="world"]
+[ext_resource type="PackedScene" path="res://scenes/student.tscn" id="student"]
+[ext_resource type="PackedScene" path="res://scenes/exploration_hud.tscn" id="hud"]
+
+[node name="ProgrammingLab" type="Node3D"]
+script = ExtResource("level")
+
+[node name="World" parent="." instance=ExtResource("world")]
+
+[node name="Student" parent="." instance=ExtResource("student")]
+
+[node name="Hud" parent="." instance=ExtResource("hud")]
