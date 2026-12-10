@@ -64,3 +64,13 @@ Use the user's requests and agreed scope in the conversation to guide current
 work. Record relevant plans and verification notes in project documentation or
 PRs, run appropriate tests, and follow review and CI/CD checks when applicable.
 Development does not require a Notion ticket.
+
+### Atomic Commits
+
+- Practice **atomic commits**: each commit should represent a single,
+  self-contained logical change (e.g., one feature increment, bug fix, refactor,
+  CI update, or documentation change).
+- Keep unrelated edits in separate commits so changes are easy to review,
+  bisect, and revert independently.
+- Ensure every commit leaves the project in a clean, working state and uses a
+  clear, concise commit message explaining the change.
