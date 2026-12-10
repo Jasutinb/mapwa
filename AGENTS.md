@@ -42,6 +42,7 @@ gameplay validation.
 ## Code Style
 
 - **Clean Code**: Write readable, maintainable, and well-structured code.
+- **KISS & YAGNI**: Keep designs and implementations simple; build only what is needed for the current requirement and avoid speculative abstractions or unused hooks.
 - **DRY Principle**: Avoid code duplication through reusable scenes, classes, and helpers.
 - **Naming**: Use `snake_case` for functions, variables, and files; `PascalCase` for classes and scene nodes; `UPPER_SNAKE_CASE` for constants.
 
