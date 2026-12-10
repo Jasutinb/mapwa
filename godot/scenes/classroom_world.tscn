@@ -108,10 +108,28 @@ size = Vector3(0.30000, 0.80000, 0.70000)
 size = Vector3(0.30000, 0.80000, 0.70000)
 
 [sub_resource type="BoxMesh" id="BoxMesh_29"]
+material = SubResource("StandardMaterial3D_3")
+size = Vector3(2.20000, 0.18000, 1.00000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_30"]
+size = Vector3(2.20000, 0.18000, 1.00000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_31"]
+material = SubResource("StandardMaterial3D_3")
+size = Vector3(0.25000, 0.80000, 0.70000)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_32"]
+size = Vector3(0.25000, 0.80000, 0.70000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_33"]
+material = SubResource("StandardMaterial3D_6")
+size = Vector3(0.65000, 0.03000, 0.45000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_34"]
 material = SubResource("StandardMaterial3D_4")
 size = Vector3(0.47000, 0.08000, 0.04000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_30"]
+[sub_resource type="BoxMesh" id="BoxMesh_35"]
 material = SubResource("StandardMaterial3D_5")
 size = Vector3(2.40000, 3.00000, 0.08000)
 
@@ -554,6 +572,48 @@ mesh = SubResource("BoxMesh_27")
 [node name="Collision" type="CollisionShape3D" parent="ProfessorDeskLeg"]
 shape = SubResource("BoxShape3D_28")
 
+[node name="ExamTable" type="StaticBody3D" parent="."]
+position = Vector3(-5.50000, 0.85000, -7.40000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ExamTable"]
+mesh = SubResource("BoxMesh_29")
+
+[node name="Collision" type="CollisionShape3D" parent="ExamTable"]
+shape = SubResource("BoxShape3D_30")
+
+[node name="ExamTableLeg" type="StaticBody3D" parent="."]
+position = Vector3(-5.50000, 0.40000, -7.40000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ExamTableLeg"]
+mesh = SubResource("BoxMesh_31")
+
+[node name="Collision" type="CollisionShape3D" parent="ExamTableLeg"]
+shape = SubResource("BoxShape3D_32")
+
+[node name="ExamPaper" type="Node3D" parent="."]
+position = Vector3(-5.50000, 0.96000, -7.40000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ExamPaper"]
+mesh = SubResource("BoxMesh_33")
+
+[node name="ExamSign" type="Label3D" parent="."]
+position = Vector3(-5.50000, 1.65000, -7.40000)
+rotation = Vector3(0, 0, 0)
+text = "EXAM DESK"
+font_size = 40
+pixel_size = 0.009
+outline_size = 0
+modulate = Color(0.24, 0.16, 0.13, 1)
+
+[node name="ExamDesk" parent="." instance=ExtResource("marker")]
+position = Vector3(-5.50000, 0.10000, -6.10000)
+script = ExtResource("action")
+action_id = "room_exam"
+display_name = "Take scheduled exam"
+
 [node name="Professor" parent="." instance=ExtResource("staff_model")]
 position = Vector3(0, 0, -5.4)
 script = ExtResource("staff")
@@ -565,14 +625,14 @@ position = Vector3(0.00000, 1.56000, 0.23500)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Professor/Model/Glasses"]
-mesh = SubResource("BoxMesh_29")
+mesh = SubResource("BoxMesh_34")
 
 [node name="Door" type="Node3D" parent="."]
 position = Vector3(0.00000, 1.50000, 9.82000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Door"]
-mesh = SubResource("BoxMesh_30")
+mesh = SubResource("BoxMesh_35")
 
 [node name="ExitSign" type="Label3D" parent="."]
 position = Vector3(0.00000, 3.50000, 9.70000)

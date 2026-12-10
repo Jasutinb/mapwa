@@ -26,7 +26,7 @@ func _ready() -> void:
 	player.configure(controls, world.spawn.global_position)
 
 func _process(delta: float) -> void:
-	if controls.inventory_active or controls.pause_active:
+	if controls.inventory_active or controls.pause_active or controls.planner_active:
 		return
 	interaction_lockout = maxf(0.0, interaction_lockout - delta)
 	hud.show_observation(world.observation_at(player.global_position))
@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 		hud.show_interaction("", "")
 		controls.take_interact()
 
-func show_message(text: String, confirm := false) -> void:
+func show_message(text: String, confirm := false, confirm_label := "Confirm sleep") -> void:
 	dialogue_open = true
 	confirmation_open = confirm
 	player.movement_locked = true
@@ -63,7 +63,7 @@ func show_message(text: String, confirm := false) -> void:
 	controls.take_interact()
 	controls.take_cancel()
 	hud.show_interaction("", text)
-	hud.show_dialogue_help(confirm)
+	hud.show_dialogue_help(confirm, confirm_label)
 
 func _close_dialogue() -> void:
 	dialogue_open = false

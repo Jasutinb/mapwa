@@ -23,7 +23,7 @@ func open(touch_enabled: bool) -> void:
 	show_main()
 
 func show_input_mode(touch_enabled: bool) -> void:
-	instructions.text = "Move: left stick\nRun / jump: RUN / JUMP\nLook around: drag the right side\nInteract: ACT\nBackpack: BAG\nPause: MENU\nClose dialogue: BACK" if touch_enabled else "Move: WASD or arrow keys\nRun: Shift   ·   Jump: Space\nLook around: hold right mouse and drag\nInteract: E   ·   Backpack: I\nPause / resume: Esc\nClose dialogue or backpack: Esc"
+	instructions.text = "Move: left stick\nRun / jump: RUN / JUMP\nLook around: drag the right side\nInteract: ACT\nBackpack: BAG   ·   Planner: PLAN\nPause: MENU\nClose dialogue: BACK" if touch_enabled else "Move: WASD or arrow keys\nRun: Shift   ·   Jump: Space\nLook around: hold right mouse and drag\nInteract: E   ·   Backpack: I   ·   Planner: P\nPause / resume: Esc\nClose dialogue, backpack, or planner: Esc"
 	$Card/Margin/Main/Help.text = "Tap a button to continue" if touch_enabled else "↑ ↓ / Enter select · Esc resume · C controls"
 
 func show_main() -> void:

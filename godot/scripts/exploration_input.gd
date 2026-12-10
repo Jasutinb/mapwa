@@ -9,10 +9,17 @@ signal inventory_stepped(direction: int)
 signal inventory_used
 signal inventory_closed
 signal inventory_touched(point: Vector2)
+signal planner_toggled
+signal planner_selected(index: int)
+signal planner_stepped(direction: int)
+signal planner_closed
+signal planner_touched(point: Vector2)
 signal pause_toggled
 
 var inventory_enabled := false
 var inventory_active := false
+var planner_enabled := false
+var planner_active := false
 var pause_enabled := false
 var pause_active := false:
 	set(value):
@@ -27,6 +34,7 @@ const KEYS := {
 	"run": [KEY_SHIFT], "jump": [KEY_SPACE], "interact": [KEY_E],
 	"cancel": [KEY_ESCAPE],
 	"inventory": [KEY_I],
+	"planner": [KEY_P],
 }
 
 var fingers: Dictionary = {}
@@ -80,20 +88,27 @@ func inventory_center() -> Vector2:
 func menu_center() -> Vector2:
 	return Vector2(size.x - 195, 215)
 
+func planner_center() -> Vector2:
+	return Vector2(size.x - 305, 215)
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
 	if pause_active:
 		return
-	if pause_enabled and not dialogue_active and not inventory_active:
+	if pause_enabled and not dialogue_active and not inventory_active and not planner_active:
 		if event.is_action_pressed("cancel") or (event is InputEventScreenTouch and event.pressed and event.position.distance_to(menu_center()) < BUTTON_RADIUS):
 			if event is InputEventScreenTouch:
 				touch_visible = true
 			pause_toggled.emit()
 			get_viewport().set_input_as_handled()
 			return
-	if inventory_enabled and event.is_action_pressed("inventory"):
+	if inventory_enabled and not planner_active and event.is_action_pressed("inventory"):
 		inventory_toggled.emit()
+		get_viewport().set_input_as_handled()
+		return
+	if planner_enabled and not inventory_active and not dialogue_active and event.is_action_pressed("planner"):
+		planner_toggled.emit()
 		get_viewport().set_input_as_handled()
 		return
 	if inventory_active:
@@ -113,9 +128,31 @@ func _input(event: InputEvent) -> void:
 				inventory_used.emit()
 			get_viewport().set_input_as_handled()
 		return
+	if planner_active:
+		if event is InputEventScreenTouch:
+			touch_visible = true
+			if event.pressed:
+				planner_touched.emit(event.position)
+			get_viewport().set_input_as_handled()
+		elif event is InputEventScreenDrag:
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed:
+			if event.is_action_pressed("cancel"):
+				planner_closed.emit()
+			elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_4:
+				planner_selected.emit(event.physical_keycode - KEY_1)
+			elif event.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
+				planner_stepped.emit(-1 if event.physical_keycode == KEY_LEFT else 1)
+			get_viewport().set_input_as_handled()
+		return
 	if inventory_enabled and event is InputEventScreenTouch and event.pressed and event.position.distance_to(inventory_center()) < BUTTON_RADIUS:
 		touch_visible = true
 		inventory_toggled.emit()
+		get_viewport().set_input_as_handled()
+		return
+	if planner_enabled and not dialogue_active and event is InputEventScreenTouch and event.pressed and event.position.distance_to(planner_center()) < BUTTON_RADIUS:
+		touch_visible = true
+		planner_toggled.emit()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("jump"):
@@ -202,7 +239,7 @@ func _notification(what: int) -> void:
 		clear_controls()
 
 func _draw() -> void:
-	if not touch_visible or inventory_active or pause_active:
+	if not touch_visible or inventory_active or pause_active or planner_active:
 		return
 	var ink := Color(0.08, 0.15, 0.19, 0.5)
 	draw_circle(stick_center(), STICK_RADIUS, ink)
@@ -213,6 +250,8 @@ func _draw() -> void:
 		buttons.append([inventory_center(), "BAG"])
 	if pause_enabled and not dialogue_active:
 		buttons.append([menu_center(), "MENU"])
+	if planner_enabled and not dialogue_active:
+		buttons.append([planner_center(), "PLAN"])
 	if dialogue_active:
 		buttons.append([cancel_center(), "BACK"])
 	for item: Array in buttons:
