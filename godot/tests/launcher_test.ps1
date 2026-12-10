@@ -27,32 +27,44 @@ function Invoke-LauncherCase([string[]]$LauncherArgs) {
 
 $cases = @(
     @{
-        Name = 'Completed checks succeed'
-        Args = @('-Check')
+        Name = 'Completed sequential checks succeed'
+        Args = @('-Check', '-Jobs', '1')
         Code = $successfulImport + "Write-Output 'MAPWA_TEST_RESULT: PASS (1 checks)'; exit 0"
         ExitCode = 0
     },
     @{
-        Name = 'Nonzero test status is preserved'
-        Args = @('-Check')
+        Name = 'Completed parallel checks succeed'
+        Args = @('-Check', '-Jobs', '4')
+        Code = $successfulImport + "Write-Output 'MAPWA_TEST_RESULT: PASS (1 checks)'; exit 0"
+        ExitCode = 0
+    },
+    @{
+        Name = 'Nonzero test status is preserved in sequential mode'
+        Args = @('-Check', '-Jobs', '1')
         Code = $successfulImport + "Write-Output 'Failed gameplay assertion'; exit 7"
         ExitCode = 7
     },
     @{
+        Name = 'Nonzero test status is preserved in parallel mode'
+        Args = @('-Check', '-Jobs', '4')
+        Code = $successfulImport + "if (`$args -contains 'res://tests/test_day_routes.gd') { Write-Output 'Failed gameplay assertion'; exit 7 }; Write-Output 'MAPWA_TEST_RESULT: PASS (1 checks)'; exit 0"
+        ExitCode = 7
+    },
+    @{
         Name = 'Script errors fail even with a success marker'
-        Args = @('-Check')
+        Args = @('-Check', '-Jobs', '4')
         Code = $successfulImport + "Write-Output 'SCRIPT ERROR: simulated runtime error'; Write-Output 'MAPWA_TEST_RESULT: PASS (1 checks)'; exit 0"
         ExitCode = 1
     },
     @{
         Name = 'Incomplete runs cannot pass'
-        Args = @('-Check')
+        Args = @('-Check', '-Jobs', '4')
         Code = $successfulImport + "Write-Output 'Some checks ran'; exit 0"
         ExitCode = 1
     },
     @{
         Name = 'Import errors stop the check command'
-        Args = @('-Check')
+        Args = @('-Check', '-Jobs', '4')
         Code = "Write-Output 'ERROR: simulated import failure'; exit 0"
         ExitCode = 1
     },

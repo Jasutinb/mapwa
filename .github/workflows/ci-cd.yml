@@ -9,6 +9,9 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -29,7 +32,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run launcher process-boundary checks
         shell: pwsh
@@ -37,7 +40,7 @@ jobs:
 
       - name: Cache Godot editor
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .tools/godot
           key: godot-linux-x86_64-${{ env.GODOT_RELEASE }}-v1
@@ -59,7 +62,7 @@ jobs:
 
       - name: Run Godot integration checks
         shell: pwsh
-        run: ./run-godot.ps1 -Check
+        run: ./run-godot.ps1 -Check -Jobs 6
 
   export-web:
     name: Export Web build
@@ -68,11 +71,11 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache Godot editor and Web export templates
         id: cache-godot-web
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .tools/godot
           key: godot-linux-x86_64-web-${{ env.GODOT_RELEASE }}-v1
@@ -106,7 +109,7 @@ jobs:
         run: ./run-godot.ps1 -ExportWeb
 
       - name: Upload Web archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mapwa-web
           path: godot/build/mapwa-web.zip
@@ -123,10 +126,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download Web archive
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: mapwa-web
           path: godot/build
