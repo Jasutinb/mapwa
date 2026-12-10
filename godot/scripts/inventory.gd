@@ -11,6 +11,7 @@ const DEFINITIONS := {
 	"laptop": {"name": "Laptop", "description": "Practice coding once each day at home or on campus. Uses 25% battery; charge at the home outlet.", "action": "Practice coding"},
 	"calculator": {"name": "Calculator", "description": "Practice engineering math once each day at home or on campus.", "action": "Practice math"},
 	"charger": {"name": "Charger", "description": "Bring this and your laptop to the home outlet to restore its battery.", "action": "Charge laptop"},
+	"alex_calculator": {"name": "Alex's Calculator", "description": "Alex's scientific calculator found in the Library. Return it to Alex in the campus forecourt.", "action": "Inspect", "message": "Alex's scientific calculator. Return it to Alex in the campus forecourt."},
 }
 
 var _slots: Array[String] = ["", "", "", "", ""]
