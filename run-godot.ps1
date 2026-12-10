@@ -3,7 +3,8 @@ param(
     [switch]$Check,
     [switch]$ExportWeb,
     [string]$ExportDir,
-    [string]$GodotPath
+    [string]$GodotPath,
+    [int]$Jobs = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +27,7 @@ function Test-GodotErrors($output) {
     return $false
 }
 
-function Invoke-GodotCaptured([string[]]$Arguments) {
+function Invoke-GodotCaptured([string[]]$Arguments, [switch]$SuppressOutput) {
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
@@ -35,11 +36,25 @@ function Invoke-GodotCaptured([string[]]$Arguments) {
     } finally {
         $ErrorActionPreference = $previousPreference
     }
-    $output | ForEach-Object { Write-Host $_ }
+    if (-not $SuppressOutput) {
+        $output | ForEach-Object { Write-Host $_ }
+    }
     return @{
         Output = $output
         ExitCode = $exitCode
     }
+}
+
+function Test-SuiteResult([string]$TestScript, $Result) {
+    Write-Host "Running Godot suite: $TestScript"
+    $Result.Output | ForEach-Object { Write-Host $_ }
+    if ($Result.ExitCode -ne 0) { return $Result.ExitCode }
+    if (Test-GodotErrors $Result.Output) { return 1 }
+    if (-not ($Result.Output -match '^MAPWA_TEST_RESULT: PASS \([1-9][0-9]* checks\)$')) {
+        Write-Error "Godot exited without completing the gameplay checks in $TestScript."
+        return 1
+    }
+    return 0
 }
 
 $projectPath = Join-Path $PSScriptRoot 'godot'
@@ -68,46 +83,118 @@ if ($Check) {
 
     # A script error can stop a coroutine without making Godot exit. Bound each
     # isolated suite and require its completion marker, rather than trusting exit
-    # code alone.
+    # code alone. Ordered roughly longest-first to minimize parallel tail latency.
     $testScripts = @(
-        'tests/test_movement_pc.gd',
-        'tests/test_movement_touch.gd',
-        'tests/test_world_traversal.gd',
-        'tests/test_campus_routes.gd',
-        'tests/test_interactions.gd',
-        'tests/test_scene_composition.gd',
-        'tests/test_day_pc.gd',
-        'tests/test_day_touch.gd',
-        'tests/test_day_routes.gd',
-        'tests/test_inventory_model.gd',
-        'tests/test_inventory_pc.gd',
-        'tests/test_inventory_touch.gd',
-        'tests/test_admission_pc.gd',
-        'tests/test_admission_touch.gd',
-        'tests/test_campus_entry_points.gd',
-        'tests/test_intramuros_model.gd',
         'tests/test_intramuros_pc.gd',
         'tests/test_intramuros_touch.gd',
-        'tests/test_classroom_model.gd',
+        'tests/test_day_routes.gd',
+        'tests/test_admission_pc.gd',
+        'tests/test_admission_touch.gd',
         'tests/test_classroom_pc.gd',
         'tests/test_classroom_touch.gd',
-        'tests/test_equipment_model.gd',
+        'tests/test_campus_routes.gd',
         'tests/test_equipment_pc.gd',
         'tests/test_equipment_touch.gd',
+        'tests/test_campus_entry_points.gd',
+        'tests/test_day_pc.gd',
+        'tests/test_day_touch.gd',
+        'tests/test_inventory_pc.gd',
+        'tests/test_inventory_touch.gd',
+        'tests/test_world_traversal.gd',
         'tests/test_pause_pc.gd',
-        'tests/test_pause_touch.gd'
+        'tests/test_pause_touch.gd',
+        'tests/test_movement_pc.gd',
+        'tests/test_movement_touch.gd',
+        'tests/test_interactions.gd',
+        'tests/test_scene_composition.gd',
+        'tests/test_intramuros_model.gd',
+        'tests/test_classroom_model.gd',
+        'tests/test_equipment_model.gd',
+        'tests/test_inventory_model.gd'
     )
-    foreach ($testScript in $testScripts) {
-        Write-Host "Running Godot suite: $testScript"
-        $testResult = Invoke-GodotCaptured @('--headless', '--path', $projectPath, '--max-fps', '60', '--quit-after', '7200', '--script', ('res://' + $testScript))
-        if ($testResult.ExitCode -ne 0) { exit $testResult.ExitCode }
-        if (Test-GodotErrors $testResult.Output) { exit 1 }
-        if (-not ($testResult.Output -match '^MAPWA_TEST_RESULT: PASS \([1-9][0-9]* checks\)$')) {
-            Write-Error "Godot exited without completing the gameplay checks in $testScript."
-            exit 1
+
+    $workerCount = if ($Jobs -gt 0) { $Jobs } else { [Math]::Min([Math]::Max([Environment]::ProcessorCount, 1), 4) }
+    $workerCount = [Math]::Min($workerCount, $testScripts.Count)
+
+    if ($workerCount -le 1) {
+        foreach ($testScript in $testScripts) {
+            $testResult = Invoke-GodotCaptured @('--headless', '--path', $projectPath, '--max-fps', '60', '--quit-after', '7200', '--script', ('res://' + $testScript)) -SuppressOutput
+            $suiteStatus = Test-SuiteResult $testScript $testResult
+            if ($suiteStatus -ne 0) { exit $suiteStatus }
+        }
+        exit 0
+    }
+
+    Write-Host "Running $($testScripts.Count) Godot suites with $workerCount parallel workers..."
+    $pool = [runspacefactory]::CreateRunspacePool(1, $workerCount)
+    $pool.Open()
+    $workerScript = {
+        param([string]$ExePath, [string]$ProjectDir, [string]$SuiteScript)
+        $ErrorActionPreference = 'Continue'
+        $argsList = @('--headless', '--path', $ProjectDir, '--max-fps', '60', '--quit-after', '7200', '--script', ('res://' + $SuiteScript))
+        $output = @(& $ExePath @argsList 2>&1 | ForEach-Object { "$_" })
+        $exitCode = $LASTEXITCODE
+        return @{
+            Output = $output
+            ExitCode = $exitCode
         }
     }
-    exit 0
+
+    $queue = [System.Collections.Generic.Queue[string]]::new()
+    foreach ($testScript in $testScripts) { $queue.Enqueue($testScript) }
+    $active = [System.Collections.Generic.List[hashtable]]::new()
+    $failureExitCode = 0
+
+    try {
+        while (($queue.Count -gt 0 -and $failureExitCode -eq 0) -or $active.Count -gt 0) {
+            while ($failureExitCode -eq 0 -and $queue.Count -gt 0 -and $active.Count -lt $workerCount) {
+                $nextScript = $queue.Dequeue()
+                $ps = [powershell]::Create()
+                $ps.RunspacePool = $pool
+                $null = $ps.AddScript($workerScript).AddArgument($GodotPath).AddArgument($projectPath).AddArgument($nextScript)
+                $handle = $ps.BeginInvoke()
+                $active.Add(@{
+                    Script = $nextScript
+                    PowerShell = $ps
+                    Handle = $handle
+                })
+            }
+
+            $completedAny = $false
+            for ($i = $active.Count - 1; $i -ge 0; $i--) {
+                $item = $active[$i]
+                if (-not $item.Handle.IsCompleted) { continue }
+                $completedAny = $true
+                try {
+                    $invokeResult = $item.PowerShell.EndInvoke($item.Handle)
+                    $suiteResult = if ($invokeResult.Count -gt 0) { $invokeResult[0] } else { @{ Output = @(); ExitCode = 1 } }
+                } catch {
+                    $suiteResult = @{ Output = @("$_"); ExitCode = 1 }
+                } finally {
+                    $item.PowerShell.Dispose()
+                    $active.RemoveAt($i)
+                }
+
+                $suiteStatus = Test-SuiteResult $item.Script $suiteResult
+                if ($suiteStatus -ne 0 -and $failureExitCode -eq 0) {
+                    $failureExitCode = $suiteStatus
+                }
+            }
+
+            if (-not $completedAny -and $active.Count -gt 0) {
+                Start-Sleep -Milliseconds 100
+            }
+        }
+    } finally {
+        foreach ($item in $active) {
+            try { $item.PowerShell.Stop() } catch {}
+            $item.PowerShell.Dispose()
+        }
+        $pool.Close()
+        $pool.Dispose()
+    }
+
+    exit $failureExitCode
 } elseif ($ExportWeb) {
     $presetsPath = Join-Path $projectPath 'export_presets.cfg'
     if (-not (Test-Path -LiteralPath $presetsPath)) {
