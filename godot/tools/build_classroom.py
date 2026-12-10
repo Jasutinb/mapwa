@@ -61,6 +61,11 @@ def build():
             scene.box(f"{prefix}Paper", (x, .92, z), (.5, .025, .4), paper, solid=False)
     scene.box("ProfessorDesk", (0, .85, -7.6), (3.5, .2, 1), wood)
     scene.box("ProfessorDeskLeg", (0, .4, -7.6), (.3, .8, .7), wood)
+    scene.box("ExamTable", (-5.5, .85, -7.4), (2.2, .18, 1.0), wood)
+    scene.box("ExamTableLeg", (-5.5, .4, -7.4), (.25, .8, .7), wood)
+    scene.box("ExamPaper", (-5.5, .96, -7.4), (.65, .03, .45), paper, solid=False)
+    scene.label("ExamSign", "EXAM DESK", (-5.5, 1.65, -7.4))
+    action(scene, "ExamDesk", (-5.5, .1, -6.1), "room_exam", "Take scheduled exam")
     scene.node("Professor", instance="staff_model", properties=(
         'position = Vector3(0, 0, -5.4)\nscript = ExtResource("staff")\n'
         'action_id = "attend_class"\ndisplay_name = "Professor / paper-plane lesson"'

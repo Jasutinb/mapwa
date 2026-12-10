@@ -12,6 +12,7 @@ const DaySession = preload("res://scripts/day_session.gd")
 @onready var dialogue: Label = $Presentation/Dialogue
 var dialogue_text := ""
 var confirming := false
+var _confirm_label := "Confirm sleep"
 
 func _ready() -> void:
 	controls.input_mode_changed.connect(show_input_mode)
@@ -19,10 +20,12 @@ func _ready() -> void:
 
 func show_input_mode(touch_enabled: bool) -> void:
 	hint.text = TOUCH_HINT if touch_enabled else DESKTOP_HINT
+	if controls.planner_enabled:
+		hint.text += " · PLAN planner" if touch_enabled else " · P planner"
 	if controls.pause_enabled:
 		hint.text += " · MENU pause" if touch_enabled else " · Esc pause"
 	if controls.dialogue_active:
-		show_dialogue_help(confirming)
+		show_dialogue_help(confirming, _confirm_label)
 	if touch_enabled and interaction.text.begins_with("E  "):
 		interaction.text = interaction.text.replace("E  ", "ACT  ")
 
@@ -42,9 +45,10 @@ func show_interaction(prompt: String, text: String) -> void:
 	if not dialogue.visible:
 		confirming = false
 
-func show_dialogue_help(confirm: bool) -> void:
+func show_dialogue_help(confirm: bool, confirm_label := "Confirm sleep") -> void:
 	confirming = confirm
-	var action := "Confirm sleep" if confirm else "Continue"
+	_confirm_label = confirm_label
+	var action := confirm_label if confirm else "Continue"
 	var dismissal := "Cancel" if confirm else "Close"
 	$Presentation/DialogueHelp.text = ("ACT · %s     BACK · %s" if controls.touch_visible else "E · %s     Esc · %s") % [action, dismissal]
 
@@ -54,7 +58,18 @@ func show_day(session: DaySession) -> void:
 	$Presentation/DayStatus.visible = true
 	$Presentation/Objective.visible = true
 	var backpack := session.inventory.summary()
-	$Presentation/DayStatus.text = "Day %d   ·   ₱%d   ·   Energy %d/100   ·   Study XP %d   ·   Backpack: %s" % [session.day, session.money, session.energy, session.academic_xp, backpack]
+	var weekday := session.academics.weekday_for_day(session.day)
+	$Presentation/DayStatus.text = "Day %d (%s)  ·  ₱%d  ·  Energy %d/100  ·  Stress %d/100  ·  %s (%d)  ·  Study XP %d  ·  Backpack: %s" % [
+		session.day,
+		weekday,
+		session.money,
+		session.energy,
+		session.stats.stress,
+		session.stats.standing_label(),
+		session.stats.grade_standing,
+		session.academic_xp,
+		backpack,
+	]
 	if session.temporary_pass_day == session.day:
-		$Presentation/DayStatus.text += "   ·   Pass: today"
+		$Presentation/DayStatus.text += "  ·  Pass: today"
 	$Presentation/Objective.text = session.objective()

@@ -50,7 +50,7 @@ func use(item_id: String, location: String, day: int, money: int) -> String:
 			laptop_charge = 100
 			return "Laptop charged to 100%. The charger stays in your backpack."
 		"laptop", "calculator":
-			if location not in ["home", "campus", "classroom"]:
+			if location not in ["home", "campus", "classroom", "cafeteria", "programming_lab", "electronics_lab", "library"]:
 				return "Find a quiet spot at home or on campus to practice."
 			if item_id == "laptop":
 				if last_programming_day == day:

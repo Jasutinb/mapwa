@@ -31,11 +31,13 @@ backpack, campus connection, and free return controls.
 | Run | Hold Shift | Hold RUN |
 | Jump | Space | JUMP |
 | Orbit camera | Hold right mouse button and drag | Drag on the right side |
-| Interact / continue / confirm sleep | E | ACT |
-| Dismiss dialogue / cancel sleep | Esc | BACK (shown during dialogue) |
+| Interact / continue / confirm sleep or exam | E | ACT |
+| Dismiss dialogue / cancel sleep or exam | Esc | BACK (shown during dialogue) |
 | Open / close backpack | I | BAG / Close |
 | Select an inventory slot | 1–5, left/right arrows, or click | Tap a slot |
 | Use / inspect selected item | E, Enter, or click its action | Tap its action |
+| Open / close Student Planner | P / Esc | PLAN / Close |
+| Switch Student Planner tabs | 1–4, left/right arrows, or click | Tap a tab |
 | Pause / resume exploration | Esc / Resume | MENU / Resume |
 
 ## Play a complete day
@@ -113,8 +115,13 @@ The first playable visit includes one optional conversation, a bench, a
 noticeboard, a paper airplane, and a rooftop doodle. Interactions are repeatable
 for the current session. Bench and airplane interactions currently display text;
 visible sitting and airplane flight remain for a later interaction pass.
-The day loop adds money, energy, a notebook, and study/commuting/health XP.
-The full quest system, remaining stats and skills, and save/load are still pending.
+The campus also includes walkable interior portals for the Cafeteria (₱50 meal
+restoring +40 energy), Programming Lab, Electronics Lab, and Library (quiet
+study, assignment drop-box, and Alex's lost calculator), plus Classmate Alex on
+the campus forecourt for the `Lost Calculator` quest and daily Debug Code side
+hustle. Press `P` (or tap `PLAN`) to open the Student Planner for weekly classes,
+assignments/exams, quests, and all 9 tracked skills with Stress and Academic
+Standing. Save/load remains paused.
 
 ## Edit the game visually
 
@@ -129,9 +136,15 @@ dock. The world, character, props, and HUD exist in the editor before play start
 | `scenes/campus_level.tscn` | Reusable campus World, Student, and Hud composition for world editing and isolated geometry checks. |
 | `scenes/intramuros.tscn` | Town play entry point; F6 starts a fresh session at the bus stop. |
 | `scenes/intramuros_level.tscn`, `scenes/intramuros_world.tscn` | Town composition and editable plaza, landmark, heritage shells, wall ramp, bus, and route markers. |
-| `scenes/campus_activities.tscn` | Study desk and return-travel markers added by the day game. |
-| `scenes/classroom_world.tscn`, `scenes/classroom_level.tscn` | Classroom 101 furniture, professor, lesson and return doorway. |
+| `scenes/campus_activities.tscn` | Study desk, campus facility portals, Classmate Alex, and return-travel markers added by the day game. |
+| `scenes/classroom_world.tscn`, `scenes/classroom_level.tscn` | Classroom 101 furniture, professor, exam desk, and return doorway. |
 | `scenes/classroom.tscn` | Direct classroom entry redirects a fresh student to the campus admission gate. |
+| `scenes/cafeteria_world.tscn`, `scenes/cafeteria_level.tscn`, `scenes/cafeteria.tscn` | Campus Cafeteria tables, meal vendor, and return doorway. |
+| `scenes/programming_lab_world.tscn`, `scenes/programming_lab_level.tscn`, `scenes/programming_lab.tscn` | Programming Lab workstations, exam terminal, and instructor. |
+| `scenes/electronics_lab_world.tscn`, `scenes/electronics_lab_level.tscn`, `scenes/electronics_lab.tscn` | Electronics Lab workbenches and instructor. |
+| `scenes/library_world.tscn`, `scenes/library_level.tscn`, `scenes/library.tscn` | Library stacks, study tables, assignment drop-box, librarian, and Alex's calculator. |
+| `scenes/classmate_alex.tscn` | Classmate Alex forecourt NPC (`Lost Calculator` quest and side hustle). |
+| `scenes/student_planner.tscn` | Student Planner modal (`Schedule`, `Tasks`, `Quests`, `Skills`). |
 | `scenes/home_equipment.tscn` | Bedroom equipment pickups and the return-items marker. |
 | `scenes/pause_menu.tscn` | Pause and controls pages. |
 | `scenes/campus_admission.tscn` | Guard, gate/fences, admin reception, and attendant added by the day game. |

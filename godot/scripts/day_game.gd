@@ -1,5 +1,5 @@
 extends Node3D
-## Compose one session with replaceable home, town, campus, and classroom levels.
+## Compose one session with replaceable home, town, campus, and interior room levels.
 
 const DaySession = preload("res://scripts/day_session.gd")
 const ExplorationLevel = preload("res://scripts/campus.gd")
@@ -7,24 +7,48 @@ const HOME = preload("res://scenes/home.tscn")
 const INTRAMUROS = preload("res://scenes/intramuros_level.tscn")
 const CAMPUS = preload("res://scenes/campus_level.tscn")
 const CLASSROOM = preload("res://scenes/classroom_level.tscn")
+const CAFETERIA = preload("res://scenes/cafeteria_level.tscn")
+const PROGRAMMING_LAB = preload("res://scenes/programming_lab_level.tscn")
+const ELECTRONICS_LAB = preload("res://scenes/electronics_lab_level.tscn")
+const LIBRARY = preload("res://scenes/library_level.tscn")
 const CAMPUS_ACTIVITIES = preload("res://scenes/campus_activities.tscn")
 const InventoryPanel = preload("res://scenes/inventory_panel.tscn")
+const StudentPlanner = preload("res://scenes/student_planner.tscn")
 const CampusAdmission = preload("res://scripts/campus_admission.gd")
 const HomeEquipment = preload("res://scenes/home_equipment.tscn")
 const PauseMenu = preload("res://scenes/pause_menu.tscn")
+
+const ROOM_RETURN_MARKERS := {
+	"classroom": "ClassroomReturn",
+	"cafeteria": "CafeteriaReturn",
+	"programming_lab": "ProgrammingLabReturn",
+	"electronics_lab": "ElectronicsLabReturn",
+	"library": "LibraryReturn",
+}
+
+const ROOM_ENTRY_ACTIONS := {
+	"enter_classroom": {"room": "classroom", "label": "The classroom"},
+	"enter_cafeteria": {"room": "cafeteria", "label": "The Cafeteria"},
+	"enter_programming_lab": {"room": "programming_lab", "label": "The Programming Lab"},
+	"enter_electronics_lab": {"room": "electronics_lab", "label": "The Electronics Lab"},
+	"enter_library": {"room": "library", "label": "The Library"},
+}
+
 var inventory_panel: Control
+var planner_panel: Control
 var pause_menu: Control
 
 var session := DaySession.new()
 var level: ExplorationLevel
 var transitioning := false
-@export_enum("home", "intramuros", "campus", "classroom") var starting_location := "home"
+@export_enum("home", "intramuros", "campus", "classroom", "cafeteria", "programming_lab", "electronics_lab", "library") var starting_location := "home"
 var arriving_from_campus := false
-var arriving_from_classroom := false
+var returning_from_room := ""
+var pending_confirmation := ""
 
 func _ready() -> void:
 	session.location = starting_location
-	if session.location == "classroom" and not session.can_enter_campus():
+	if session.is_campus_room(session.location) and not session.can_enter_campus():
 		session.location = "campus"
 	_enter_location()
 	session.inventory.changed.connect(_refresh_hud)
@@ -36,22 +60,31 @@ func _enter_location() -> void:
 		level.controls.clear_controls()
 		remove_child(level)
 		level.queue_free()
+	pending_confirmation = ""
 	match session.location:
 		"home": level = HOME.instantiate()
 		"intramuros": level = INTRAMUROS.instantiate()
 		"campus": level = CAMPUS.instantiate()
 		"classroom": level = CLASSROOM.instantiate()
+		"cafeteria": level = CAFETERIA.instantiate()
+		"programming_lab": level = PROGRAMMING_LAB.instantiate()
+		"electronics_lab": level = ELECTRONICS_LAB.instantiate()
+		"library": level = LIBRARY.instantiate()
 	if session.location == "intramuros" and arriving_from_campus:
 		level.get_node("World/Spawn").position = level.get_node("World/CampusSpawn").position
 	if session.location == "campus":
 		level.get_node("World").add_child(CAMPUS_ACTIVITIES.instantiate())
-		level.get_node("World/Spawn").position = level.get_node("World/DayActivities/ClassroomReturn").position if arriving_from_classroom else Vector3(-18.2, 0.1, 31.8)
+		var return_marker: String = ROOM_RETURN_MARKERS.get(returning_from_room, "")
+		if not return_marker.is_empty():
+			level.get_node("World/Spawn").position = level.get_node("World/DayActivities/" + return_marker).position
+		else:
+			level.get_node("World/Spawn").position = Vector3(-18.2, 0.1, 31.8)
 	elif session.location == "home":
 		level.get_node("World").add_child(HomeEquipment.instantiate())
 	add_child(level)
 	level.controls.touch_visible = touch_enabled or DisplayServer.is_touchscreen_available()
 	level.action_requested.connect(_on_action_requested)
-	level.confirmation_accepted.connect(_on_sleep_confirmed)
+	level.confirmation_accepted.connect(_on_confirmation_accepted)
 	inventory_panel = InventoryPanel.instantiate()
 	level.hud.add_child(inventory_panel)
 	level.controls.inventory_enabled = true
@@ -65,6 +98,17 @@ func _enter_location() -> void:
 	inventory_panel.use_requested.connect(_use_inventory_item)
 	level.controls.input_mode_changed.connect(inventory_panel.show_input_mode)
 	inventory_panel.show_input_mode(level.controls.touch_visible)
+	planner_panel = StudentPlanner.instantiate()
+	level.hud.add_child(planner_panel)
+	level.controls.planner_enabled = true
+	level.controls.planner_toggled.connect(_toggle_planner)
+	level.controls.planner_closed.connect(_close_planner)
+	level.controls.planner_selected.connect(planner_panel.select_tab)
+	level.controls.planner_stepped.connect(planner_panel.step_tab)
+	level.controls.planner_touched.connect(planner_panel.touch_at)
+	planner_panel.close_requested.connect(_close_planner)
+	level.controls.input_mode_changed.connect(planner_panel.show_input_mode)
+	planner_panel.show_input_mode(level.controls.touch_visible)
 	pause_menu = PauseMenu.instantiate()
 	level.hud.add_child(pause_menu)
 	level.controls.pause_enabled = true
@@ -78,15 +122,30 @@ func _enter_location() -> void:
 func _refresh_hud() -> void:
 	level.hud.show_observation(level.world.observation_at(level.player.global_position))
 	level.hud.show_day(session)
+	if is_instance_valid(planner_panel) and planner_panel.visible:
+		planner_panel.update_data(session.planner_data())
 	if session.location == "home":
 		level.world.get_node("StudentID").visible = not session.inventory.has("student_id")
 		level.world.get_node("HomeEquipment").refresh(session.inventory)
 	elif session.location == "campus":
 		var admission: CampusAdmission = level.world.get_node("DayActivities/Admission")
 		admission.refresh_access(session.can_enter_campus())
+	elif session.location == "library":
+		var calculator := level.world.get_node_or_null("AlexCalculator")
+		if calculator != null:
+			calculator.visible = session.should_show_alex_calculator()
 
 func _on_action_requested(action_id: String) -> void:
 	if transitioning:
+		return
+	if ROOM_ENTRY_ACTIONS.has(action_id):
+		var entry: Dictionary = ROOM_ENTRY_ACTIONS[action_id]
+		if session.enter_room(String(entry["room"])):
+			returning_from_room = ""
+			_queue_location_change()
+			return
+		_refresh_hud()
+		level.show_message("%s needs your Student ID or today's temporary campus pass." % entry["label"])
 		return
 	var message := ""
 	match action_id:
@@ -102,38 +161,50 @@ func _on_action_requested(action_id: String) -> void:
 		"admin": message = session.visit_admin()
 		"study": message = session.study()
 		"attend_class": message = session.attend_class()
-		"enter_classroom":
-			if session.enter_classroom():
-				_queue_location_change()
+		"room_class": message = session.attend_room_class()
+		"buy_meal": message = session.buy_meal()
+		"lab_programming": message = session.practice_programming_lab()
+		"lab_electronics": message = session.practice_electronics_lab()
+		"library_study": message = session.study_library()
+		"submit_assignment": message = session.submit_assignment()
+		"pickup_alex_calculator": message = session.pickup_alex_calculator()
+		"classmate_alex": message = session.talk_to_alex()
+		"room_exam":
+			var prompt := session.exam_prompt()
+			if bool(prompt.get("available", false)):
+				pending_confirmation = "exam"
+				level.show_message(String(prompt["message"]), true, "Take exam")
 				return
-			message = "The classroom needs your Student ID or today's temporary campus pass."
-		"leave_classroom":
-			if session.leave_classroom():
-				arriving_from_classroom = true
+			message = String(prompt.get("message", "No exam is open in this room today."))
+		"leave_classroom", "leave_room":
+			var exited := session.location
+			if session.leave_room():
+				returning_from_room = exited
 				_queue_location_change()
 			return
 		"sleep":
-			level.show_message("Sleep until tomorrow? Your energy will recover and a new day will begin.", true)
+			pending_confirmation = "sleep"
+			level.show_message("Sleep until tomorrow? Your energy will recover and a new day will begin.", true, "Confirm sleep")
 			return
 		"bus":
 			var destination := "intramuros" if session.location == "home" else "home"
 			if session.travel(destination):
 				arriving_from_campus = false
-				arriving_from_classroom = false
+				returning_from_room = ""
 				_queue_location_change()
 				return
 			message = "You need ₱20 for the bus. Talk to Mom for your daily allowance." if session.location == "home" else "You need ₱20 for the bus. Use the Walk home marker beside the stop to get home for free."
 		"walk_home":
 			session.walk_home()
 			arriving_from_campus = false
-			arriving_from_classroom = false
+			returning_from_room = ""
 			_queue_location_change()
 			return
 		"walk_campus", "walk_intramuros":
 			var destination := "campus" if action_id == "walk_campus" else "intramuros"
 			if session.walk_to(destination):
 				arriving_from_campus = destination == "intramuros"
-				arriving_from_classroom = false
+				returning_from_room = ""
 				_queue_location_change()
 			return
 		_:
@@ -147,13 +218,19 @@ func _queue_location_change() -> void:
 	level.player.movement_locked = true
 	call_deferred("_enter_location")
 
-func _on_sleep_confirmed() -> void:
-	var message := session.sleep()
+func _on_confirmation_accepted() -> void:
+	var kind := pending_confirmation
+	pending_confirmation = ""
+	var message := ""
+	if kind == "exam":
+		message = session.attempt_room_exam()
+	else:
+		message = session.sleep()
 	_refresh_hud()
 	level.show_message(message)
 
 func _toggle_inventory() -> void:
-	if transitioning or level.dialogue_open or level.controls.pause_active:
+	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.planner_active:
 		return
 	if inventory_panel.visible:
 		_close_inventory()
@@ -161,7 +238,7 @@ func _toggle_inventory() -> void:
 	_open_inventory()
 
 func _open_inventory(storing := false) -> void:
-	if transitioning or level.dialogue_open or level.controls.pause_active:
+	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.planner_active:
 		return
 	level.controls.clear_controls()
 	level.controls.inventory_active = true
@@ -185,8 +262,32 @@ func _use_inventory_item(item_id: String) -> void:
 	inventory_panel.feedback.text = session.store_item(item_id) if inventory_panel.storage_mode else session.use_item(item_id)
 	_refresh_hud()
 
+func _toggle_planner() -> void:
+	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.inventory_active:
+		return
+	if planner_panel.visible:
+		_close_planner()
+		return
+	level.controls.clear_controls()
+	level.controls.planner_active = true
+	level.controls.queue_redraw()
+	level.player.movement_locked = true
+	level.player.velocity.x = 0
+	level.player.velocity.z = 0
+	level.hud.show_interaction("", "")
+	planner_panel.open(session.planner_data())
+
+func _close_planner() -> void:
+	if not planner_panel.visible:
+		return
+	planner_panel.hide()
+	level.controls.planner_active = false
+	level.controls.clear_controls()
+	level.player.movement_locked = false
+	level.interaction_lockout = 0.18
+
 func _toggle_pause() -> void:
-	if transitioning or level.dialogue_open or level.controls.inventory_active:
+	if transitioning or level.dialogue_open or level.controls.inventory_active or level.controls.planner_active:
 		return
 	if pause_menu.visible:
 		_close_pause()

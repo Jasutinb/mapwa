@@ -38,7 +38,8 @@ def write(scene, name):
     if name == "campus_admission.tscn":
         content += ADMISSION_EXTERNAL + "\n"
     elif name == "campus_activities.tscn":
-        content += '[ext_resource type="PackedScene" path="res://scenes/campus_admission.tscn" id="admission"]\n\n'
+        content += '[ext_resource type="PackedScene" path="res://scenes/campus_admission.tscn" id="admission"]\n'
+        content += '[ext_resource type="PackedScene" path="res://scenes/classmate_alex.tscn" id="alex"]\n\n'
     content += "\n".join(scene.resources) + "\n" + "\n".join(scene.nodes)
     (SCENES / name).write_text(content, encoding="utf-8")
 
@@ -124,6 +125,37 @@ def build_campus_activities():
     scene.label("ClassroomSign", "CLASSROOM 101", (9.4, 2.7, -9.5), yaw=-math.pi/2)
     action(scene, "Classroom", (7.7, .1, -9.5), "enter_classroom", "Enter Classroom 101")
     scene.node("ClassroomReturn", "Marker3D", properties="position = Vector3(7, 0.1, -9.5)")
+
+    # Campus facility portals sit along building arcades and the Research facade,
+    # staying clear of courtyard walking routes, columns, trees, and benches.
+    red = material(scene, "0.60, 0.22, 0.27")
+    green = material(scene, "0.14, 0.35, 0.24")
+    # South Building arcade (west side of courtyard): Cafeteria & Library
+    scene.box("CafeteriaDoor", (-19.92, 1.4, -1.8), (.1, 2.8, 2), red, solid=False)
+    scene.label("CafeteriaSign", "CAFETERIA", (-19.8, 2.75, -1.8), yaw=math.pi/2)
+    action(scene, "Cafeteria", (-18.6, .1, -1.8), "enter_cafeteria", "Enter Cafeteria")
+    scene.node("CafeteriaReturn", "Marker3D", properties="position = Vector3(-18, 0.1, -1.8)")
+
+    scene.box("LibraryDoor", (-19.92, 1.4, -12.75), (.1, 2.8, 2), wood, solid=False)
+    scene.label("LibrarySign", "LIBRARY", (-19.8, 2.75, -12.75), yaw=math.pi/2)
+    action(scene, "Library", (-18.6, .1, -12.75), "enter_library", "Enter Library")
+    scene.node("LibraryReturn", "Marker3D", properties="position = Vector3(-18, 0.1, -12.75)")
+
+    # North Building arcade (east side of courtyard): Programming Lab
+    scene.box("ProgrammingLabDoor", (19.92, 1.4, -1.8), (.1, 2.8, 2), blue, solid=False)
+    scene.label("ProgrammingLabSign", "PROGRAMMING LAB", (19.8, 2.75, -1.8), yaw=-math.pi/2)
+    action(scene, "ProgrammingLab", (18.6, .1, -1.8), "enter_programming_lab", "Enter Programming Lab")
+    scene.node("ProgrammingLabReturn", "Marker3D", properties="position = Vector3(18, 0.1, -1.8)")
+
+    # Research Building north facade (facing forecourt): Electronics Lab
+    scene.box("ElectronicsLabDoor", (6.5, 1.4, 13.92), (2, 2.8, .1), green, solid=False)
+    scene.label("ElectronicsLabSign", "ELECTRONICS LAB", (6.5, 2.75, 13.8), yaw=math.pi)
+    action(scene, "ElectronicsLab", (6.5, .1, 12.7), "enter_electronics_lab", "Enter Electronics Lab")
+    scene.node("ElectronicsLabReturn", "Marker3D", properties="position = Vector3(6.5, 0.1, 12.2)")
+
+    # Classmate Alex stands on the east forecourt, clear of trees, bench, and main path.
+    scene.node("ClassmateAlex", instance="alex", properties="position = Vector3(6.5, 0, 5.5)")
+
     scene.box("BusPole", (-24.5, 1.2, 33), (.12, 2.4, .12), wood)
     scene.box("BusSign", (-24.5, 2.25, 33), (1.6, .9, .12), blue)
     scene.label("BusLabel", "INTRAMUROS / BUS STOP", (-24.5, 2.25, 33.09))

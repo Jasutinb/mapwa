@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/mom.tscn" id="mom"]
 
 [ext_resource type="PackedScene" path="res://scenes/campus_admission.tscn" id="admission"]
+[ext_resource type="PackedScene" path="res://scenes/classmate_alex.tscn" id="alex"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.37, 0.21, 0.13, 1)
@@ -38,18 +39,36 @@ size = Vector3(0.80000, 0.04000, 0.60000)
 material = SubResource("StandardMaterial3D_2")
 size = Vector3(0.10000, 2.80000, 2.00000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_10"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_10"]
+albedo_color = Color(0.60, 0.22, 0.27, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_11"]
+albedo_color = Color(0.14, 0.35, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+material = SubResource("StandardMaterial3D_10")
+size = Vector3(0.10000, 2.80000, 2.00000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+material = SubResource("StandardMaterial3D_1")
+size = Vector3(0.10000, 2.80000, 2.00000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_14"]
+material = SubResource("StandardMaterial3D_11")
+size = Vector3(2.00000, 2.80000, 0.10000)
+
+[sub_resource type="BoxMesh" id="BoxMesh_15"]
 material = SubResource("StandardMaterial3D_1")
 size = Vector3(0.12000, 2.40000, 0.12000)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_16"]
 size = Vector3(0.12000, 2.40000, 0.12000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_12"]
+[sub_resource type="BoxMesh" id="BoxMesh_17"]
 material = SubResource("StandardMaterial3D_2")
 size = Vector3(1.60000, 0.90000, 0.12000)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_13"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_18"]
 size = Vector3(1.60000, 0.90000, 0.12000)
 
 [node name="DayActivities" type="Node3D"]
@@ -116,25 +135,128 @@ display_name = "Enter Classroom 101"
 [node name="ClassroomReturn" type="Marker3D" parent="."]
 position = Vector3(7, 0.1, -9.5)
 
+[node name="CafeteriaDoor" type="Node3D" parent="."]
+position = Vector3(-19.92000, 1.40000, -1.80000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="CafeteriaDoor"]
+mesh = SubResource("BoxMesh_12")
+
+[node name="CafeteriaSign" type="Label3D" parent="."]
+position = Vector3(-19.80000, 2.75000, -1.80000)
+rotation = Vector3(0, 1.5707963267948966, 0)
+text = "CAFETERIA"
+font_size = 40
+pixel_size = 0.009
+outline_size = 0
+modulate = Color(0.24, 0.16, 0.13, 1)
+
+[node name="Cafeteria" parent="." instance=ExtResource("marker")]
+position = Vector3(-18.60000, 0.10000, -1.80000)
+script = ExtResource("action")
+action_id = "enter_cafeteria"
+display_name = "Enter Cafeteria"
+
+[node name="CafeteriaReturn" type="Marker3D" parent="."]
+position = Vector3(-18, 0.1, -1.8)
+
+[node name="LibraryDoor" type="Node3D" parent="."]
+position = Vector3(-19.92000, 1.40000, -12.75000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="LibraryDoor"]
+mesh = SubResource("BoxMesh_13")
+
+[node name="LibrarySign" type="Label3D" parent="."]
+position = Vector3(-19.80000, 2.75000, -12.75000)
+rotation = Vector3(0, 1.5707963267948966, 0)
+text = "LIBRARY"
+font_size = 40
+pixel_size = 0.009
+outline_size = 0
+modulate = Color(0.24, 0.16, 0.13, 1)
+
+[node name="Library" parent="." instance=ExtResource("marker")]
+position = Vector3(-18.60000, 0.10000, -12.75000)
+script = ExtResource("action")
+action_id = "enter_library"
+display_name = "Enter Library"
+
+[node name="LibraryReturn" type="Marker3D" parent="."]
+position = Vector3(-18, 0.1, -12.75)
+
+[node name="ProgrammingLabDoor" type="Node3D" parent="."]
+position = Vector3(19.92000, 1.40000, -1.80000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ProgrammingLabDoor"]
+mesh = SubResource("BoxMesh_9")
+
+[node name="ProgrammingLabSign" type="Label3D" parent="."]
+position = Vector3(19.80000, 2.75000, -1.80000)
+rotation = Vector3(0, -1.5707963267948966, 0)
+text = "PROGRAMMING LAB"
+font_size = 40
+pixel_size = 0.009
+outline_size = 0
+modulate = Color(0.24, 0.16, 0.13, 1)
+
+[node name="ProgrammingLab" parent="." instance=ExtResource("marker")]
+position = Vector3(18.60000, 0.10000, -1.80000)
+script = ExtResource("action")
+action_id = "enter_programming_lab"
+display_name = "Enter Programming Lab"
+
+[node name="ProgrammingLabReturn" type="Marker3D" parent="."]
+position = Vector3(18, 0.1, -1.8)
+
+[node name="ElectronicsLabDoor" type="Node3D" parent="."]
+position = Vector3(6.50000, 1.40000, 13.92000)
+rotation = Vector3(0, 0, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ElectronicsLabDoor"]
+mesh = SubResource("BoxMesh_14")
+
+[node name="ElectronicsLabSign" type="Label3D" parent="."]
+position = Vector3(6.50000, 2.75000, 13.80000)
+rotation = Vector3(0, 3.141592653589793, 0)
+text = "ELECTRONICS LAB"
+font_size = 40
+pixel_size = 0.009
+outline_size = 0
+modulate = Color(0.24, 0.16, 0.13, 1)
+
+[node name="ElectronicsLab" parent="." instance=ExtResource("marker")]
+position = Vector3(6.50000, 0.10000, 12.70000)
+script = ExtResource("action")
+action_id = "enter_electronics_lab"
+display_name = "Enter Electronics Lab"
+
+[node name="ElectronicsLabReturn" type="Marker3D" parent="."]
+position = Vector3(6.5, 0.1, 12.2)
+
+[node name="ClassmateAlex" parent="." instance=ExtResource("alex")]
+position = Vector3(6.5, 0, 5.5)
+
 [node name="BusPole" type="StaticBody3D" parent="."]
 position = Vector3(-24.50000, 1.20000, 33.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="BusPole"]
-mesh = SubResource("BoxMesh_10")
+mesh = SubResource("BoxMesh_15")
 
 [node name="Collision" type="CollisionShape3D" parent="BusPole"]
-shape = SubResource("BoxShape3D_11")
+shape = SubResource("BoxShape3D_16")
 
 [node name="BusSign" type="StaticBody3D" parent="."]
 position = Vector3(-24.50000, 2.25000, 33.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="BusSign"]
-mesh = SubResource("BoxMesh_12")
+mesh = SubResource("BoxMesh_17")
 
 [node name="Collision" type="CollisionShape3D" parent="BusSign"]
-shape = SubResource("BoxShape3D_13")
+shape = SubResource("BoxShape3D_18")
 
 [node name="BusLabel" type="Label3D" parent="."]
 position = Vector3(-24.50000, 2.25000, 33.09000)
