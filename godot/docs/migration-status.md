@@ -43,6 +43,25 @@ unchanged in the 3D exploration direction.
 - A true pause menu with Resume and Controls, keyboard/mouse/touch parity,
   frozen world simulation, and clean input recovery.
   See [student feature notes](student-features.md).
+- Expanded student-life progression systems:
+  - 9 tracked skills (`academics`, `math`, `discipline`, `programming`, `electronics`,
+    `social`, `finance`, `commuting`, `health`), Stress (0–100, low-energy penalties,
+    overnight recovery), and Grade Standing (0–100: Probation / Good Standing /
+    Excellent Standing with daily ₱50 recognition bonus).
+  - Walkable campus rooms connected via courtyard/arcade portals with admission checks
+    and return markers: Cafeteria (₱50 meal restoring +40 energy & +5 finance XP),
+    Programming Lab (workstation, exam terminal, instructor), Electronics Lab
+    (workbench, instructor), and Library (quiet study, assignment drop-box, librarian,
+    and Alex's lost calculator).
+  - Weekly Mon–Sun class schedule across campus rooms, 3 multi-day assignments with
+    early-submission bonus and overnight overdue penalties, and 2 scheduled exams
+    (Classroom 101 Midterm & Programming Lab Practical) with readiness confirmation,
+    pass/fail standing & stress consequences, and retries.
+  - Quest log (`First Day at Mapúa`, `Hello, World!`, `Lost Calculator`), Classmate
+    Alex NPC on the campus forecourt, and post-quest daily Debug Code side hustle
+    (+₱80, +10 programming XP, +5 finance XP, −10 energy).
+  - Student Planner modal (`P` / `PLAN` touch button) with `Schedule`, `Tasks`,
+    `Quests`, and `Skills` tabs and full desktop/touch modal exclusivity.
 
 Evidence: [scripts](../scripts/), [scenes](../scenes/), [tests](../tests/), and
 [campus implementation notes](campus-milestone-draft.md).
@@ -51,13 +70,13 @@ Evidence: [scripts](../scripts/), [scenes](../scenes/), [tests](../tests/), and
 
 | Area | Remaining Godot work | Pygame reference |
 | --- | --- | --- |
-| Session state | Stress, grade standing, remaining skills/items, and full quest/academic progression; the first-day state now survives location changes | `src/game_state.py` |
-| Home and travel | Mom wandering and richer dialogue, a fuller home-side outside area, and further city detail; the old Intramuros bus/landmark/school route is now a walkable Godot district, with allowance, fares, sleep, and ID/day-pass admission | `src/game.py`, `src/room_factory.py`, `src/transport.py` |
-| Campus activities | Programming/electronics labs, library, cafeteria, and richer admin services; Classroom 101 and basic admin reception/check-in work, while most other buildings have exterior shells only | `src/game.py`, `src/interaction_system.py` |
-| Inventory and economy | Purchases, consumables/food effects, and daily paid activities; all six reusable item pickups, five-slot selection/use UI, home storage, battery/charging, budget feedback, allowance, and bus payments work | `src/inventory.py`, `src/game.py` |
-| Academics | Full schedule/subject attendance, study/lesson animation, interactive practice, assignments/deadlines, exams/readiness confirmation, standing labels/rewards/consequences; basic study and one optional daily classroom lesson work | `src/academic_system.py`, `src/schedule.py`, `src/assignments.py`, `src/exams.py` |
-| Skills and quests | Remaining skill activities and progression UI; full first-day onboarding, Hello World, lost-calculator, and classmate quest flows. Basic academic/commuting/health XP and laptop/calculator daily programming/mathematics practice are present | `src/skill_xp.py`, `src/quest_definitions.py`, `src/quests.py`, `src/game.py` |
-| Interface | Student Planner and richer dialogue; pause/controls menu, backpack/storage UI, day HUD, objectives, and sleep confirmation have desktop/touch parity | `src/states.py`, `src/hud_renderer.py`, `src/mobile_controls.py` |
+| Session state | Full session stats, 9 skills, academics, quests, and items are implemented in-memory; save/load remains deferred | `src/game_state.py` |
+| Home and travel | Mom wandering and richer dialogue, a fuller home-side outside area, and further city detail; the Intramuros bus/landmark/school route, allowance, fares, sleep, and ID/day-pass admission are implemented | `src/game.py`, `src/room_factory.py`, `src/transport.py` |
+| Campus activities | Classroom 101, Cafeteria, Programming Lab, Electronics Lab, Library, and Admin reception/check-in are implemented; remaining exterior wings and richer admin services are optional future polish | `src/game.py`, `src/interaction_system.py` |
+| Inventory and economy | Reusable equipment, five-slot UI, home storage, battery/charging, budget feedback, allowance, bus fares, Cafeteria meals, Excellent Standing bonus, and Alex's side hustle are implemented | `src/inventory.py`, `src/game.py` |
+| Academics | Weekly schedule, assignments/deadlines, exams/readiness confirmation, and standing rewards/consequences are implemented; study/lesson animations and interactive minigames remain future polish | `src/academic_system.py`, `src/schedule.py`, `src/assignments.py`, `src/exams.py` |
+| Skills and quests | 9-skill tracking, `First Day at Mapúa`, `Hello, World!`, `Lost Calculator`, Classmate Alex, and side hustle are implemented | `src/skill_xp.py`, `src/quest_definitions.py`, `src/quests.py`, `src/game.py` |
+| Interface | Student Planner, pause/controls menu, backpack/storage UI, day HUD (with Stress & Standing), objectives, and sleep/exam confirmations have desktop/touch parity | `src/states.py`, `src/hud_renderer.py`, `src/mobile_controls.py` |
 | Persistence | Save/load in desktop and browser exports; decide whether to import old Pygame saves or start fresh | `src/save_system.py`, `tests/test_save_system.py` |
 
 Saving was explicitly paused for the campus milestone and remains deferred.
@@ -88,11 +107,12 @@ blockout and text-only object actions are documented in the campus notes.
 
 1. Implemented: session state and one complete day with home, allowance, notebook,
    travel, studying, return home, and sleep, plus the minimal HUD and both input paths.
-2. Add the remaining academic, skill, quest, NPC, and campus activity systems in
-   playable increments, using Pygame behavior/tests as the reference.
-3. Finish the planner and other menus, then persistence when its pause is lifted and
-   the old-save compatibility policy is chosen.
-4. Complete visual and device validation, then switch the production release.
+2. Implemented: student stats (Stress, Grade Standing), 9 skills, Cafeteria,
+   Programming Lab, Electronics Lab, Library, weekly schedule, assignments, exams,
+   quests, Classmate Alex + side hustle, and the Student Planner UI.
+3. Complete 3D visual/animation polish and browser/physical-phone playtesting.
+4. Add save/load persistence when its pause is lifted and the old-save compatibility
+   policy is chosen.
 
 Export/CI groundwork can start alongside the gameplay work so browser issues are
 found early. Full migration is complete when retained gameplay works in Godot,
