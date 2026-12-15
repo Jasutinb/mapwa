@@ -1,6 +1,7 @@
 # Pygame to Godot migration status
 
-Updated: 2026-12-05 after removing the 2D Pygame codebase and stale resources.
+Updated: 2026-12-15 after adding home-life polish, procedural character
+animations, visible world actions, and 3D environment detailing.
 Godot is Mapwa's sole active app. The Pygame reference paths below remain as
 historical git references (prior to removal) for mechanics still planned for
 porting; this checklist does not assume every old mechanic must survive
@@ -62,6 +63,18 @@ unchanged in the 3D exploration direction.
     (+₱80, +10 programming XP, +5 finance XP, −10 energy).
   - Student Planner modal (`P` / `PLAN` touch button) with `Schedule`, `Tasks`,
     `Quests`, and `Skills` tabs and full desktop/touch modal exclusivity.
+- Home life, procedural animations, visible world actions, and 3D environment polish:
+  - Mom patrols the living room, pauses and turns to face the nearby student, waves,
+    and delivers rotating weekday/status/inventory-aware allowance send-offs.
+  - Expanded home exterior (porch, seated porch bench, yard fence, covered bus
+    shelter) with zone-aware observations and tight-room camera comfort framing
+    (bedroom, living room, Main Building lounge, and campus interiors).
+  - Detailed student, NPC, bench, tree, campus, Intramuros, and interior geometry,
+    plus billboarded markers and auto-sizing dialogue backdrops.
+  - Procedural idle/stride/landing animations, NPC facing and wave/teach gestures,
+    visible bench sitting/standing across home, Intramuros, and campus, visible
+    `study`/`practice`/`lesson`/`meal` poses with notebook and meal props, and
+    animated paper airplane/lesson glider flight.
 
 Evidence: [scripts](../scripts/), [scenes](../scenes/), [tests](../tests/), and
 [campus implementation notes](campus-milestone-draft.md).
@@ -71,10 +84,10 @@ Evidence: [scripts](../scripts/), [scenes](../scenes/), [tests](../tests/), and
 | Area | Remaining Godot work | Pygame reference |
 | --- | --- | --- |
 | Session state | Full session stats, 9 skills, academics, quests, and items are implemented in-memory; save/load remains deferred | `src/game_state.py` |
-| Home and travel | Mom wandering and richer dialogue, a fuller home-side outside area, and further city detail; the Intramuros bus/landmark/school route, allowance, fares, sleep, and ID/day-pass admission are implemented | `src/game.py`, `src/room_factory.py`, `src/transport.py` |
+| Home and travel | Mom wandering and richer weekday/status-aware dialogue, expanded home porch/yard/bus-shelter exterior, Intramuros heritage detailing, allowance, fares, sleep, and ID/day-pass admission are implemented; further neighborhood detail is optional future polish | `src/game.py`, `src/room_factory.py`, `src/transport.py` |
 | Campus activities | Classroom 101, Cafeteria, Programming Lab, Electronics Lab, Library, and Admin reception/check-in are implemented; remaining exterior wings and richer admin services are optional future polish | `src/game.py`, `src/interaction_system.py` |
 | Inventory and economy | Reusable equipment, five-slot UI, home storage, battery/charging, budget feedback, allowance, bus fares, Cafeteria meals, Excellent Standing bonus, and Alex's side hustle are implemented | `src/inventory.py`, `src/game.py` |
-| Academics | Weekly schedule, assignments/deadlines, exams/readiness confirmation, and standing rewards/consequences are implemented; study/lesson animations and interactive minigames remain future polish | `src/academic_system.py`, `src/schedule.py`, `src/assignments.py`, `src/exams.py` |
+| Academics | Weekly schedule, assignments/deadlines, exams/readiness confirmation, standing rewards/consequences, and study/practice/lesson poses + classroom glider flight are implemented; interactive minigames remain future polish | `src/academic_system.py`, `src/schedule.py`, `src/assignments.py`, `src/exams.py` |
 | Skills and quests | 9-skill tracking, `First Day at Mapúa`, `Hello, World!`, `Lost Calculator`, Classmate Alex, and side hustle are implemented | `src/skill_xp.py`, `src/quest_definitions.py`, `src/quests.py`, `src/game.py` |
 | Interface | Student Planner, pause/controls menu, backpack/storage UI, day HUD (with Stress & Standing), objectives, and sleep/exam confirmations have desktop/touch parity | `src/states.py`, `src/hud_renderer.py`, `src/mobile_controls.py` |
 | Persistence | Save/load in desktop and browser exports; decide whether to import old Pygame saves or start fresh | `src/save_system.py`, `tests/test_save_system.py` |
@@ -99,9 +112,10 @@ for reference while porting remaining features.
   to `master`. Headless gameplay checks do not cover browser/device behavior.
 - Native Android/iOS packaging remains separate work if those targets are chosen.
 
-Visual completion also remains: character/environment art, building details,
-entrances and railings, and visible bench/airplane actions. The current geometric
-blockout and text-only object actions are documented in the campus notes.
+An initial 3D visual/animation pass is implemented: detailed blockout characters,
+props, building facades, room trim, procedural animations, indoor camera comfort,
+and visible bench, airplane, glider, and activity poses. Bespoke 3D art assets
+remain optional future polish.
 
 ## Suggested implementation order
 
@@ -110,7 +124,10 @@ blockout and text-only object actions are documented in the campus notes.
 2. Implemented: student stats (Stress, Grade Standing), 9 skills, Cafeteria,
    Programming Lab, Electronics Lab, Library, weekly schedule, assignments, exams,
    quests, Classmate Alex + side hustle, and the Student Planner UI.
-3. Complete 3D visual/animation polish and browser/physical-phone playtesting.
+3. Implemented: home-life polish (Mom patrol/dialogue, exterior yard/porch),
+   procedural character/NPC animations, visible bench/airplane/activity actions,
+   indoor camera comfort, and 3D architectural/prop detailing. Remaining: browser
+   and physical-phone playtesting plus live itch.io verification.
 4. Add save/load persistence when its pause is lifted and the old-save compatibility
    policy is chosen.
 
@@ -123,5 +140,7 @@ Any intentionally dropped Pygame mechanics should be recorded explicitly.
 
 The initial audit inspected source, scenes, tests, documentation, and the Python
 delivery workflow. The subsequent day implementation and its verification are
-recorded in [first-day notes](first-day.md). Browser export and physical-phone
-validation remain separate outstanding work.
+recorded in [first-day notes](first-day.md). On 2026-12-15, `./run-godot.ps1 -Check`
+passed 1,007 checks across 46 process-isolated suites and
+`./godot/tests/launcher_test.ps1` passed all 10 process-boundary checks. Browser
+export and physical-phone validation remain separate outstanding work.
