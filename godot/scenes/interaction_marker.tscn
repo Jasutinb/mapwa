@@ -22,6 +22,7 @@ mesh = SubResource("SphereMesh_marker")
 [node name="Label" type="Label3D" parent="."]
 position = Vector3(0, 1.65, 0)
 pixel_size = 0.006
+billboard = 1
 font_size = 22
 outline_size = 8
 modulate = Color(1, 0.94, 0.76, 1)

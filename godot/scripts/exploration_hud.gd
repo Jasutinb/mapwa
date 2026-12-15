@@ -42,8 +42,18 @@ func show_interaction(prompt: String, text: String) -> void:
 	controls.dialogue_active = dialogue.visible
 	$Presentation/DialogueBackdrop.visible = dialogue.visible
 	$Presentation/DialogueHelp.visible = dialogue.visible
-	if not dialogue.visible:
+	if dialogue.visible:
+		_fit_dialogue_backdrop()
+	else:
 		confirming = false
+
+func _fit_dialogue_backdrop() -> void:
+	var backdrop: Panel = $Presentation/DialogueBackdrop
+	var lines := maxi(1, dialogue.get_line_count())
+	var line_height := maxi(24, dialogue.get_line_height() + dialogue.get_theme_constant("line_spacing"))
+	var top_offset := minf(-286.0, -189.0 - float(lines * line_height) - 24.0)
+	backdrop.offset_top = top_offset
+	dialogue.offset_top = top_offset + 14.0
 
 func show_dialogue_help(confirm: bool, confirm_label := "Confirm sleep") -> void:
 	confirming = confirm

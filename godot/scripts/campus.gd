@@ -46,10 +46,16 @@ func _process(delta: float) -> void:
 	if is_instance_valid(nearby):
 		hud.show_interaction(nearby.prompt_text(), "")
 		if interaction_lockout <= 0.0 and controls.take_interact():
+			var target := nearby
 			if nearby is DayAction:
+				greet(target)
 				action_requested.emit(nearby.action_id)
 			else:
-				show_message(nearby.interact())
+				var message := target.interact()
+				if target.has_seat:
+					player.sit_at(target.seat_world_position(), target.seat_world_yaw())
+				greet(target)
+				show_message(message)
 	else:
 		hud.show_interaction("", "")
 		controls.take_interact()
@@ -68,11 +74,23 @@ func show_message(text: String, confirm := false, confirm_label := "Confirm slee
 func _close_dialogue() -> void:
 	dialogue_open = false
 	confirmation_open = false
+	player.stand_up()
+	player.clear_pose()
 	player.movement_locked = false
 	interaction_lockout = 0.18
 	controls.take_jump()
 	controls.take_interact()
 	hud.show_interaction("", "")
+
+func play_activity(pose: String) -> void:
+	player.set_pose(pose)
+
+func greet(target: InteractionTarget) -> void:
+	var actor := target.get_node_or_null("Model")
+	if actor == null or not actor.has_method("face_towards"):
+		return
+	actor.call("face_towards", player.global_position)
+	actor.call("play_gesture", "teach" if target.teaches else "wave")
 
 func _nearest_interaction() -> InteractionTarget:
 	var closest: InteractionTarget
