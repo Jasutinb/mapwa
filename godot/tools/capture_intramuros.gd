@@ -10,6 +10,20 @@ func capture() -> void:
 	game.level.player.position = Vector3(0, .1, 25)
 	game.level.player.spring.rotation.x = -0.1
 	await settled_frame("intramuros-third-person.png")
+	var plaza_bench: Node3D = game.level.world.get_node("PlazaBench")
+	game.level.player.position = Vector3(9, 0.1, 13.8)
+	game.level.player.sit_at(plaza_bench.call("seat_world_position"), plaza_bench.call("seat_world_yaw"))
+	game.level.player.camera.current = false
+	var bench_camera := Camera3D.new()
+	game.level.add_child(bench_camera)
+	bench_camera.position = Vector3(9, 2.7, 10)
+	bench_camera.look_at(Vector3(9, 0.9, 13))
+	bench_camera.current = true
+	await settled_frame("intramuros-bench-sit.png")
+	bench_camera.current = false
+	bench_camera.queue_free()
+	game.level.player.stand_up()
+	game.level.player.camera.current = true
 	game.level.controls.touch_visible = true
 	game.level.player.position = Vector3(0, .1, -2.5)
 	game.level.show_message(game.level.world.get_node("CathedralView").interact())
