@@ -1,7 +1,8 @@
 # Pygame to Godot migration status
 
-Updated: 2026-12-15 after adding home-life polish, procedural character
-animations, visible world actions, and 3D environment detailing.
+Updated: 2026-12-18 after grouping Mapúa BS Computer Engineering classrooms by
+nature across real Intramuros buildings, adding Chemistry Lab (N401) and Physics
+Lab (W312), and implementing interactive quick-problem whiteboards for every class.
 Godot is Mapwa's sole active app. The Pygame reference paths below remain as
 historical git references (prior to removal) for mechanics still planned for
 porting; this checklist does not assume every old mechanic must survive
@@ -45,19 +46,28 @@ unchanged in the 3D exploration direction.
   frozen world simulation, and clean input recovery.
   See [student feature notes](student-features.md).
 - Expanded student-life progression systems:
-  - 9 tracked skills (`academics`, `math`, `discipline`, `programming`, `electronics`,
-    `social`, `finance`, `commuting`, `health`), Stress (0–100, low-energy penalties,
-    overnight recovery), and Grade Standing (0–100: Probation / Good Standing /
-    Excellent Standing with daily ₱50 recognition bonus).
-  - Walkable campus rooms connected via courtyard/arcade portals with admission checks
-    and return markers: Cafeteria (₱50 meal restoring +40 energy & +5 finance XP),
-    Programming Lab (workstation, exam terminal, instructor), Electronics Lab
-    (workbench, instructor), and Library (quiet study, assignment drop-box, librarian,
+  - 10 tracked skills (`academics`, `math`, `science`, `discipline`, `programming`,
+    `electronics`, `social`, `finance`, `commuting`, `health`), Stress (0–100,
+    low-energy penalties, overnight recovery), and Grade Standing (0–100: Probation /
+    Good Standing / Excellent Standing with daily ₱50 recognition bonus).
+  - Walkable campus rooms grouped by classroom nature across real Mapúa Intramuros
+    buildings with admission checks and return markers: Classroom 101 (Main Building
+    lecture room: Academics, Math, GED), Chemistry Lab N401 (North Building wet lab),
+    Programming Lab N302 (North Building workstations & exam terminal), Electronics
+    Lab N305 (North Building circuit benches), Physics Lab W312 (West Building
+    mechanics/optics lab), Cafeteria (South Building ₱50 meal restoring +40 energy &
+    +5 finance XP), and Library (South Building quiet study, assignment drop-box,
     and Alex's lost calculator).
-  - Weekly Mon–Sun class schedule across campus rooms, 3 multi-day assignments with
-    early-submission bonus and overnight overdue penalties, and 2 scheduled exams
-    (Classroom 101 Midterm & Programming Lab Practical) with readiness confirmation,
-    pass/fail standing & stress consequences, and retries.
+  - Interactive class whiteboards (`props/whiteboard.tscn` + `whiteboard_panel.tscn`)
+    in all 5 classrooms covering 7 Mapúa BSCpE courses (`Academics`, `Math`, `GED`,
+    `Chemistry`, `Physics`, `Programming`, `Electronics`; 28 quick board problems)
+    with full desktop/touch modal parity, live 3D wall updates, problem hints, daily
+    +5 skill XP bonuses (0 energy), and Practice Mode.
+  - Weekly Mon–Sun Mapúa BSCpE class schedule across the 5 classrooms (Discipline
+    course removed), 3 multi-day assignments with early-submission bonus and
+    overnight overdue penalties, and 2 scheduled exams (Classroom 101 Midterm &
+    Programming Lab Practical) with readiness confirmation, pass/fail standing &
+    stress consequences, and retries.
   - Quest log (`First Day at Mapúa`, `Hello, World!`, `Lost Calculator`), Classmate
     Alex NPC on the campus forecourt, and post-quest daily Debug Code side hustle
     (+₱80, +10 programming XP, +5 finance XP, −10 energy).
@@ -140,7 +150,7 @@ Any intentionally dropped Pygame mechanics should be recorded explicitly.
 
 The initial audit inspected source, scenes, tests, documentation, and the Python
 delivery workflow. The subsequent day implementation and its verification are
-recorded in [first-day notes](first-day.md). On 2026-12-15, `./run-godot.ps1 -Check`
-passed 1,007 checks across 46 process-isolated suites and
+recorded in [first-day notes](first-day.md). On 2026-12-18, `./run-godot.ps1 -Check`
+passed 1,243 checks across 50 process-isolated suites and
 `./godot/tests/launcher_test.ps1` passed all 10 process-boundary checks. Browser
 export and physical-phone validation remain separate outstanding work.
