@@ -1,4 +1,4 @@
 extends "res://scripts/interaction_target.gd"
 ## Authored action identifier; the game owns its effects on student progress.
 
-@export_enum("allowance", "notebook", "student_id", "bus", "walk_home", "study", "sleep", "guard", "admin", "walk_campus", "walk_intramuros", "enter_classroom", "leave_classroom", "attend_class", "equipment_laptop", "equipment_calculator", "equipment_charger", "equipment_wallet", "equipment_store") var action_id := "allowance"
+@export_enum("allowance", "notebook", "student_id", "bus", "walk_home", "study", "sleep", "guard", "admin", "walk_campus", "walk_intramuros", "enter_classroom", "leave_classroom", "attend_class", "enter_cafeteria", "enter_programming_lab", "enter_electronics_lab", "enter_chemistry_lab", "enter_physics_lab", "enter_library", "leave_room", "room_class", "room_exam", "buy_meal", "lab_programming", "lab_electronics", "lab_chemistry", "lab_physics", "library_study", "submit_assignment", "pickup_alex_calculator", "classmate_alex", "whiteboard", "equipment_laptop", "equipment_calculator", "equipment_charger", "equipment_wallet", "equipment_store") var action_id := "allowance"

@@ -26,7 +26,7 @@ func _ready() -> void:
 	player.configure(controls, world.spawn.global_position)
 
 func _process(delta: float) -> void:
-	if controls.inventory_active or controls.pause_active or controls.planner_active:
+	if controls.inventory_active or controls.pause_active or controls.planner_active or controls.whiteboard_active:
 		return
 	interaction_lockout = maxf(0.0, interaction_lockout - delta)
 	hud.show_observation(world.observation_at(player.global_position))

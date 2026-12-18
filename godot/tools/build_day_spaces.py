@@ -267,19 +267,33 @@ def build_campus_activities():
     action(scene, "Library", (-18.6, .1, -12.75), "enter_library", "Enter Library")
     scene.node("LibraryReturn", "Marker3D", properties="position = Vector3(-18, 0.1, -12.75)")
 
-    # North Building arcade (east side of courtyard): Programming Lab
+    # North Building arcade (east side of courtyard): Electronics (N305), Programming (N302), Chemistry (N401)
+    teal = material(scene, "0.14, 0.44, 0.48")
+    amber = material(scene, "0.62, 0.42, 0.14")
+    scene.box("ElectronicsLabDoor", (19.92, 1.4, 3.75), (.1, 2.8, 2), green, solid=False)
+    portal(scene, "ElectronicsLabPortal", (19.92, 0, 3.75), 2, 2.8, "z", trim, awning, 1)
+    scene.label("ElectronicsLabSign", "ELECTRONICS LAB (N305)", (19.8, 2.75, 3.75), yaw=-math.pi/2)
+    action(scene, "ElectronicsLab", (18.6, .1, 3.75), "enter_electronics_lab", "Enter Electronics Lab (N305)")
+    scene.node("ElectronicsLabReturn", "Marker3D", properties="position = Vector3(18, 0.1, 3.75)")
+
     scene.box("ProgrammingLabDoor", (19.92, 1.4, -1.8), (.1, 2.8, 2), blue, solid=False)
     portal(scene, "ProgrammingLabPortal", (19.92, 0, -1.8), 2, 2.8, "z", trim, awning, 1)
-    scene.label("ProgrammingLabSign", "PROGRAMMING LAB", (19.8, 2.75, -1.8), yaw=-math.pi/2)
-    action(scene, "ProgrammingLab", (18.6, .1, -1.8), "enter_programming_lab", "Enter Programming Lab")
+    scene.label("ProgrammingLabSign", "PROGRAMMING LAB (N302)", (19.8, 2.75, -1.8), yaw=-math.pi/2)
+    action(scene, "ProgrammingLab", (18.6, .1, -1.8), "enter_programming_lab", "Enter Programming Lab (N302)")
     scene.node("ProgrammingLabReturn", "Marker3D", properties="position = Vector3(18, 0.1, -1.8)")
 
-    # Research Building north facade (facing forecourt): Electronics Lab
-    scene.box("ElectronicsLabDoor", (6.5, 1.4, 13.92), (2, 2.8, .1), green, solid=False)
-    portal(scene, "ElectronicsLabPortal", (6.5, 0, 13.92), 2, 2.8, "x", trim, awning, 1)
-    scene.label("ElectronicsLabSign", "ELECTRONICS LAB", (6.5, 2.75, 13.8), yaw=math.pi)
-    action(scene, "ElectronicsLab", (6.5, .1, 12.7), "enter_electronics_lab", "Enter Electronics Lab")
-    scene.node("ElectronicsLabReturn", "Marker3D", properties="position = Vector3(6.5, 0.1, 12.2)")
+    scene.box("ChemistryLabDoor", (19.92, 1.4, -12.75), (.1, 2.8, 2), teal, solid=False)
+    portal(scene, "ChemistryLabPortal", (19.92, 0, -12.75), 2, 2.8, "z", trim, awning, 1)
+    scene.label("ChemistryLabSign", "CHEMISTRY LAB (N401)", (19.8, 2.75, -12.75), yaw=-math.pi/2)
+    action(scene, "ChemistryLab", (18.6, .1, -12.75), "enter_chemistry_lab", "Enter Chemistry Lab (N401)")
+    scene.node("ChemistryLabReturn", "Marker3D", properties="position = Vector3(18, 0.1, -12.75)")
+
+    # West Building south facade (real Mapúa W312/W314 Physics wing): Physics Lab (W312)
+    scene.box("PhysicsLabDoor", (12.0, 1.4, -35.92), (2, 2.8, .1), amber, solid=False)
+    portal(scene, "PhysicsLabPortal", (12.0, 0, -35.92), 2, 2.8, "x", trim, awning, 1)
+    scene.label("PhysicsLabSign", "PHYSICS LAB (W312)", (12.0, 2.75, -35.8))
+    action(scene, "PhysicsLab", (12.0, .1, -34.7), "enter_physics_lab", "Enter Physics Lab (W312)")
+    scene.node("PhysicsLabReturn", "Marker3D", properties="position = Vector3(12.0, 0.1, -34.2)")
 
     # Classmate Alex stands on the east forecourt, clear of trees, bench, and main path.
     scene.node("ClassmateAlex", instance="alex", properties="position = Vector3(6.5, 0, 5.5)")
