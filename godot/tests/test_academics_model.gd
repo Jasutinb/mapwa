@@ -34,14 +34,23 @@ func test_schedule_attendance_across_week() -> void:
 	var mon_prog := state.attend_scheduled_class(1, "programming_lab", 50)
 	check(mon_prog.ok and mon_prog.class_id == "mon-programming" and mon_prog.skill == "programming", "Monday Programming Lab class can be attended")
 
-	var tue := state.attend_scheduled_class(2, "library", 50)
-	check(tue.ok and tue.class_id == "tue-math" and tue.skill == "math", "Tuesday Math class in Library can be attended")
+	var tue_math := state.attend_scheduled_class(2, "classroom", 50)
+	check(tue_math.ok and tue_math.class_id == "tue-math" and tue_math.skill == "math", "Tuesday Math class in Classroom 101 can be attended")
+
+	var tue_phys := state.attend_scheduled_class(2, "physics_lab", 50)
+	check(tue_phys.ok and tue_phys.class_id == "tue-physics" and tue_phys.skill == "science", "Tuesday Physics class in Physics Lab (W312) can be attended")
 
 	var wed := state.attend_scheduled_class(3, "electronics_lab", 50)
 	check(wed.ok and wed.class_id == "wed-electronics" and wed.skill == "electronics", "Wednesday Electronics class can be attended")
 
-	var thu := state.attend_scheduled_class(4, "library", 50)
-	check(thu.ok and thu.class_id == "thu-discipline" and thu.skill == "discipline", "Thursday Discipline class in Library can be attended")
+	var thu_chem := state.attend_scheduled_class(4, "chemistry_lab", 50)
+	check(thu_chem.ok and thu_chem.class_id == "thu-chemistry" and thu_chem.skill == "science", "Thursday Chemistry class in Chemistry Lab (N401) can be attended")
+
+	var thu_ged := state.attend_scheduled_class(4, "classroom", 50)
+	check(thu_ged.ok and thu_ged.class_id == "thu-ged" and thu_ged.skill == "academics", "Thursday GED class in Classroom 101 can be attended")
+
+	var lib_class := state.attend_scheduled_class(4, "library", 50)
+	check(not lib_class.ok and lib_class.reason == "no_class", "Library has no scheduled classes after regrouping classrooms by nature")
 
 	var fri := state.attend_scheduled_class(5, "classroom", 50)
 	check(fri.ok and fri.class_id == "fri-academics" and fri.skill == "academics", "Friday Academics class can be attended")
@@ -51,7 +60,7 @@ func test_schedule_attendance_across_week() -> void:
 	var sun := state.attend_scheduled_class(7, "library", 50)
 	check(not sat.ok and sat.reason == "no_class" and not sun.ok and sun.reason == "no_class", "Weekend attendance returns no_class")
 
-	var wrong_room := state.attend_scheduled_class(2, "classroom", 50)
+	var wrong_room := state.attend_scheduled_class(2, "programming_lab", 50)
 	check(not wrong_room.ok and wrong_room.reason == "no_class", "Wrong room on a weekday returns no_class")
 
 	var next_mon := state.attend_scheduled_class(8, "classroom", 50)

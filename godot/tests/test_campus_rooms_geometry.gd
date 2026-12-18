@@ -5,6 +5,8 @@ func run() -> void:
 	root.size = Vector2i(1280, 720)
 	await test_programming_lab()
 	await test_electronics_lab()
+	await test_chemistry_lab()
+	await test_physics_lab()
 	await test_library()
 	finish()
 
@@ -75,6 +77,13 @@ func test_programming_lab() -> void:
 	check(campus.nearby != null and campus.nearby.action_id == "room_class" and campus.nearby.name == "LabInstructor",
 		"Programming Lab central aisle reaches LabInstructor with clear sightline: %s" % player.position)
 
+	await walk_key(KEY_D, 50)
+	await walk_key(KEY_W, 52)
+	check(campus.nearby != null and campus.nearby.action_id == "whiteboard",
+		"Programming Lab reaches Whiteboard with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_S, 52)
+	await walk_key(KEY_A, 50)
 	await walk_key(KEY_S, 145)
 	check(campus.nearby != null and campus.nearby.action_id == "leave_room",
 		"Programming Lab central aisle returns to LeaveRoom: %s" % player.position)
@@ -94,9 +103,68 @@ func test_electronics_lab() -> void:
 	check(campus.nearby != null and campus.nearby.action_id == "room_class" and campus.nearby.name == "LabInstructor",
 		"Electronics Lab central aisle reaches LabInstructor with clear sightline: %s" % player.position)
 
+	await walk_key(KEY_D, 50)
+	await walk_key(KEY_W, 52)
+	check(campus.nearby != null and campus.nearby.action_id == "whiteboard",
+		"Electronics Lab reaches Whiteboard with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_S, 52)
+	await walk_key(KEY_A, 50)
 	await walk_key(KEY_S, 145)
 	check(campus.nearby != null and campus.nearby.action_id == "leave_room",
 		"Electronics Lab central aisle returns to LeaveRoom: %s" % player.position)
+
+func test_chemistry_lab() -> void:
+	const SCENE := "res://scenes/chemistry_lab_level.tscn"
+	await verify_spawn_and_shell(SCENE, "Chemistry Lab", 3.05)
+
+	await load_room(SCENE)
+	await walk_key(KEY_W, 102)
+	await walk_key(KEY_A, 24)
+	check(campus.nearby != null and campus.nearby.action_id == "lab_chemistry",
+		"Chemistry Lab central aisle reaches ChemBench with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_D, 24)
+	await walk_key(KEY_W, 45)
+	check(campus.nearby != null and campus.nearby.action_id == "room_class" and campus.nearby.name == "LabInstructor",
+		"Chemistry Lab central aisle reaches LabInstructor with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_D, 50)
+	await walk_key(KEY_W, 52)
+	check(campus.nearby != null and campus.nearby.action_id == "whiteboard",
+		"Chemistry Lab reaches Whiteboard with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_S, 52)
+	await walk_key(KEY_A, 50)
+	await walk_key(KEY_S, 145)
+	check(campus.nearby != null and campus.nearby.action_id == "leave_room",
+		"Chemistry Lab central aisle returns to LeaveRoom: %s" % player.position)
+
+func test_physics_lab() -> void:
+	const SCENE := "res://scenes/physics_lab_level.tscn"
+	await verify_spawn_and_shell(SCENE, "Physics Lab", 3.05)
+
+	await load_room(SCENE)
+	await walk_key(KEY_W, 102)
+	await walk_key(KEY_A, 24)
+	check(campus.nearby != null and campus.nearby.action_id == "lab_physics",
+		"Physics Lab central aisle reaches PhysicsBench with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_D, 24)
+	await walk_key(KEY_W, 45)
+	check(campus.nearby != null and campus.nearby.action_id == "room_class" and campus.nearby.name == "LabInstructor",
+		"Physics Lab central aisle reaches LabInstructor with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_D, 50)
+	await walk_key(KEY_W, 52)
+	check(campus.nearby != null and campus.nearby.action_id == "whiteboard",
+		"Physics Lab reaches Whiteboard with clear sightline: %s" % player.position)
+
+	await walk_key(KEY_S, 52)
+	await walk_key(KEY_A, 50)
+	await walk_key(KEY_S, 145)
+	check(campus.nearby != null and campus.nearby.action_id == "leave_room",
+		"Physics Lab central aisle returns to LeaveRoom: %s" % player.position)
 
 func test_library() -> void:
 	const SCENE := "res://scenes/library_level.tscn"
