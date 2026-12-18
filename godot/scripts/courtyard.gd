@@ -18,3 +18,9 @@ func observation_at(world_position: Vector3) -> String:
 	if point.z < -18:
 		return "Gymnasium walk  /  The shaded corridor goes all the way around."
 	return "The courtyard  /  The Main Building lounge is just across the forecourt."
+
+func preferred_camera_distance_at(world_position: Vector3) -> float:
+	var point := to_local(world_position)
+	if absf(point.x) < 10.5 and point.y < 3.3 and point.z < -6 and point.z > -18.5:
+		return 2.35
+	return 0.0

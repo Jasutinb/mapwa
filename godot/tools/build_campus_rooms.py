@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from build_campus import Scene
-from build_day_spaces import action, material
+from build_day_spaces import action, material, room_trim
 
 
 SCENES = Path(__file__).resolve().parents[1] / "scenes"
@@ -19,9 +19,12 @@ def create_room_shell(root_name, observation, wall_color, floor_color, exit_labe
     wall = material(scene, wall_color)
     floor = material(scene, floor_color)
     window_blue = material(scene, "0.18, 0.37, 0.51")
+    trim = material(scene, "0.64, 0.50, 0.33")
+    light = material(scene, "0.96, 0.87, 0.68")
     scene.node(root_name, parent=None, properties=(
         'script = ExtResource("world")\n'
-        f'observation = "{observation}"'
+        f'observation = "{observation}"\n'
+        'preferred_camera_distance = 2.35'
     ))
     environment = scene.resource("Environment", (
         "background_mode = 1\nbackground_color = Color(0.65, 0.79, 0.87, 1)\n"
@@ -44,6 +47,7 @@ def create_room_shell(root_name, observation, wall_color, floor_color, exit_labe
             scene.box(f"Window{side}_{index}", (side*8.85, 3, z), (.08, 2.2, 2.8), window_blue, solid=False)
     scene.box("Door", (0, 1.5, 9.82), (2.4, 3, .08), window_blue, solid=False)
     scene.label("ExitSign", exit_label, (0, 3.5, 9.7), yaw=3.14159265)
+    room_trim(scene, wall, trim, light)
     action(scene, "LeaveRoom", (0, .1, 7), "leave_room", "Return to campus")
     scene.node("Spawn", "Marker3D", properties="position = Vector3(0, 0.1, 6)")
     return scene
@@ -67,9 +71,12 @@ def add_staff_station(scene, npc_name, display_name, desk_mat, glasses_mat):
     scene.box("InstructorDeskLeg", (0, .4, -7.6), (.3, .8, .7), desk_mat)
     scene.node(npc_name, instance="staff_model", properties=(
         'position = Vector3(0, 0, -5.4)\nscript = ExtResource("staff")\n'
-        f'action_id = "room_class"\ndisplay_name = "{display_name}"'
+        f'action_id = "room_class"\ndisplay_name = "{display_name}"\nteaches = true'
     ))
     scene.box("Glasses", (0, 1.56, .235), (.47, .08, .04), glasses_mat, f"{npc_name}/Model", False)
+    paper = material(scene, "0.97, 0.93, 0.79")
+    scene.box("InstructorNotebook", (-.65, .98, -7.6), (.55, .035, .4), paper, solid=False)
+    scene.box("InstructorCup", (.95, 1.08, -7.55), (.18, .2, .18), glasses_mat, solid=False)
 
 
 def write_scene(scene, filename):

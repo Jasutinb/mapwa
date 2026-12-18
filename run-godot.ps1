@@ -85,6 +85,11 @@ if ($Check) {
     # isolated suite and require its completion marker, rather than trusting exit
     # code alone. Ordered roughly longest-first to minimize parallel tail latency.
     $testScripts = @(
+        'tests/test_home_life_pc.gd',
+        'tests/test_home_life_touch.gd',
+        'tests/test_world_actions_pc.gd',
+        'tests/test_world_actions_touch.gd',
+        'tests/test_mom_dialogue_model.gd',
         'tests/test_intramuros_pc.gd',
         'tests/test_intramuros_touch.gd',
         'tests/test_day_routes.gd',

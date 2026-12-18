@@ -148,6 +148,11 @@ func _on_action_requested(action_id: String) -> void:
 		level.show_message("%s needs your Student ID or today's temporary campus pass." % entry["label"])
 		return
 	var message := ""
+	var activity_pose := ""
+	var energy_before := session.energy
+	var money_before := session.money
+	var class_day_before := session.last_class_day
+	var study_day_before := session.last_study_day
 	match action_id:
 		"allowance": message = session.collect_allowance()
 		"notebook": message = session.collect_notebook()
@@ -159,13 +164,27 @@ func _on_action_requested(action_id: String) -> void:
 			return
 		"guard": message = session.talk_to_guard()
 		"admin": message = session.visit_admin()
-		"study": message = session.study()
-		"attend_class": message = session.attend_class()
-		"room_class": message = session.attend_room_class()
-		"buy_meal": message = session.buy_meal()
-		"lab_programming": message = session.practice_programming_lab()
-		"lab_electronics": message = session.practice_electronics_lab()
-		"library_study": message = session.study_library()
+		"study":
+			message = session.study()
+			activity_pose = "study"
+		"attend_class":
+			message = session.attend_class()
+			activity_pose = "lesson"
+		"room_class":
+			message = session.attend_room_class()
+			activity_pose = "lesson"
+		"buy_meal":
+			message = session.buy_meal()
+			activity_pose = "meal"
+		"lab_programming":
+			message = session.practice_programming_lab()
+			activity_pose = "practice"
+		"lab_electronics":
+			message = session.practice_electronics_lab()
+			activity_pose = "practice"
+		"library_study":
+			message = session.study_library()
+			activity_pose = "study"
 		"submit_assignment": message = session.submit_assignment()
 		"pickup_alex_calculator": message = session.pickup_alex_calculator()
 		"classmate_alex": message = session.talk_to_alex()
@@ -209,6 +228,18 @@ func _on_action_requested(action_id: String) -> void:
 			return
 		_:
 			return
+	var action_changed_state := (
+		session.energy != energy_before
+		or session.money != money_before
+		or session.last_class_day != class_day_before
+		or session.last_study_day != study_day_before
+	)
+	if action_changed_state and not activity_pose.is_empty():
+		level.play_activity(activity_pose)
+	if action_id == "attend_class" and session.last_class_day != class_day_before:
+		var glider := level.world.get_node_or_null("LessonGlider")
+		if glider != null and glider.has_method("launch"):
+			glider.call("launch")
 	_refresh_hud()
 	level.show_message(message)
 

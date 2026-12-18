@@ -36,12 +36,33 @@ size = Vector3(0.15, 0.5, 0.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_oce51"]
 size = Vector3(0.15, 0.5, 0.5)
 
+[sub_resource type="BoxMesh" id="SeatSlat"]
+material = SubResource("StandardMaterial3D_y4hod")
+size = Vector3(2.2, 0.13, 0.18)
+
+[sub_resource type="BoxMesh" id="BackSlat"]
+material = SubResource("StandardMaterial3D_y4hod")
+size = Vector3(2.2, 0.14, 0.12)
+
+[sub_resource type="BoxMesh" id="MetalArm"]
+material = SubResource("StandardMaterial3D_pp6l3")
+size = Vector3(0.14, 0.13, 0.72)
+
+[sub_resource type="BoxMesh" id="MetalBrace"]
+material = SubResource("StandardMaterial3D_pp6l3")
+size = Vector3(1.7, 0.09, 0.1)
+
+[sub_resource type="BoxMesh" id="ArmSupport"]
+material = SubResource("StandardMaterial3D_pp6l3")
+size = Vector3(0.11, 0.42, 0.12)
+
 [node name="Bench" type="Node3D" unique_id=684598016]
 
 [node name="Seat" type="StaticBody3D" parent="." unique_id=932146660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Seat" unique_id=1021668773]
+visible = false
 mesh = SubResource("BoxMesh_mg14d")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Seat" unique_id=2018915459]
@@ -51,6 +72,7 @@ shape = SubResource("BoxShape3D_gmvbn")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.3)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Back" unique_id=964144624]
+visible = false
 mesh = SubResource("BoxMesh_opmxe")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Back" unique_id=470090121]
@@ -73,3 +95,51 @@ mesh = SubResource("BoxMesh_33nsu")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RightLeg" unique_id=416589745]
 shape = SubResource("BoxShape3D_oce51")
+
+[node name="SeatSlatBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.64, -0.22)
+mesh = SubResource("SeatSlat")
+
+[node name="SeatSlatMiddle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.64, 0)
+mesh = SubResource("SeatSlat")
+
+[node name="SeatSlatFront" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.64, 0.22)
+mesh = SubResource("SeatSlat")
+
+[node name="BackSlatLower" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.78, 0.3)
+mesh = SubResource("BackSlat")
+
+[node name="BackSlatMiddle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.99, 0.3)
+mesh = SubResource("BackSlat")
+
+[node name="BackSlatUpper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.2, 0.3)
+mesh = SubResource("BackSlat")
+
+[node name="LeftArmrest" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.87, 0.02)
+mesh = SubResource("MetalArm")
+
+[node name="RightArmrest" type="MeshInstance3D" parent="."]
+position = Vector3(0.98, 0.87, 0.02)
+mesh = SubResource("MetalArm")
+
+[node name="LeftArmSupport" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.66, 0.04)
+mesh = SubResource("ArmSupport")
+
+[node name="RightArmSupport" type="MeshInstance3D" parent="."]
+position = Vector3(0.98, 0.66, 0.04)
+mesh = SubResource("ArmSupport")
+
+[node name="FrontBrace" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, -0.18)
+mesh = SubResource("MetalBrace")
+
+[node name="BackBrace" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, 0.18)
+mesh = SubResource("MetalBrace")

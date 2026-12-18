@@ -45,6 +45,21 @@ class Scene:
             shape = self.resource("BoxShape3D", f'size = {vec(size)}')
             self.node("Collision", "CollisionShape3D", path, f'shape = {shape}')
 
+    def detail(self, name, pos, size, mat, parent=".", rotation=(0, 0, 0),
+               mesh_type="BoxMesh", mesh_properties=""):
+        properties = f'material = {mat}\nsize = {vec(size)}'
+        if mesh_properties:
+            properties += "\n" + mesh_properties
+        mesh = self.resource(mesh_type, properties)
+        self.node(name, "MeshInstance3D", parent,
+                  f'position = {vec(pos)}\nrotation = {vec(rotation)}\nmesh = {mesh}')
+
+    def collider(self, name, pos, size, parent="."):
+        self.node(name, "StaticBody3D", parent, f'position = {vec(pos)}')
+        body = name if parent == "." else f"{parent}/{name}"
+        shape = self.resource("BoxShape3D", f'size = {vec(size)}')
+        self.node("Collision", "CollisionShape3D", body, f'shape = {shape}')
+
     def label(self, name, text, pos, parent=".", yaw=0):
         self.node(name, "Label3D", parent,
                   f'position = {vec(pos)}\nrotation = Vector3(0, {yaw}, 0)\n'
@@ -118,10 +133,14 @@ def build():
                 s.box(f"Band{floor}_{face}", (0, y-1, face*(depth/2+.025)), (width, .16, .10), mats["trim"], name, False)
                 for bay in range(max(1, int(width/3))):
                     bx = (bay+.5)*width/max(1, int(width/3))-width/2
+                    s.detail(f"WindowFrame{floor}_{face}_{bay}", (bx, y, face*(depth/2+.02)), (1.72, 1.62, .08), mats["trim"], name)
                     s.box(f"Window{floor}_{face}_{bay}", (bx, y, face*(depth/2+.055)), (1.5, 1.4, .08), mats["glass"], name, False)
+                    s.detail(f"WindowSill{floor}_{face}_{bay}", (bx, y-.78, face*(depth/2+.12)), (1.85, .14, .26), mats["trim"], name)
                 for bay in range(max(1, int(depth/3))):
                     bz = (bay+.5)*depth/max(1, int(depth/3))-depth/2
+                    s.detail(f"SideWindowFrame{floor}_{face}_{bay}", (face*(width/2+.02), y, bz), (.08, 1.62, 1.72), mats["trim"], name)
                     s.box(f"SideWindow{floor}_{face}_{bay}", (face*(width/2+.055), y, bz), (.08, 1.4, 1.5), mats["glass"], name, False)
+                    s.detail(f"SideWindowSill{floor}_{face}_{bay}", (face*(width/2+.12), y-.78, bz), (.26, .14, 1.85), mats["trim"], name)
         s.label("Sign", title, (0, height-.6, depth/2+.12), name)
 
     wing("SouthWestBuilding", "SOUTH WEST BUILDING", -21, -39, 14, 10)
@@ -151,6 +170,40 @@ def build():
     for step in range(18):
         height = .23*(step+1)
         s.box(f"RoofStair{step:02}", (-13.05, height/2, 2.05-step*.8), (4.2, height, .8), mats["trim"], solid=False)
+    stair_rail_angle = -math.atan2(3.9, -13.6)
+    stair_rail_length = math.hypot(13.6, 3.9)
+    for side in (-1, 1):
+        rail_x = -13.05 + side*1.72
+        s.detail(f"RoofStairHandrail{side}", (rail_x, 3.13, -4.75), (.12, .12, stair_rail_length), mats["trim"], rotation=(stair_rail_angle, 0, 0))
+        for index in range(9):
+            t = (index+1)/10
+            z = 2.05 - 13.6*t
+            rail_y = 1.18 + 3.9*t
+            s.detail(f"RoofStairBaluster{side}_{index}", (rail_x, rail_y-.45, z), (.1, .9, .1), mats["trim"])
+
+    def roof_edge(name, start, end, along_x):
+        if along_x:
+            x1, x2 = start[0], end[0]
+            z = start[1]
+            length = abs(x2-x1)
+            center = ((x1+x2)/2, 4.53, z)
+            s.detail(name, center, (length, .12, .12), mats["trim"])
+            for index in range(int(length/1.5)+1):
+                x = x1 + (x2-x1)*index/max(1, int(length/1.5))
+                s.detail(f"{name}Post{index}", (x, 4.17, z), (.1, .72, .1), mats["trim"])
+        else:
+            x = start[0]
+            z1, z2 = start[1], end[1]
+            length = abs(z2-z1)
+            center = (x, 4.53, (z1+z2)/2)
+            s.detail(name, center, (.12, .12, length), mats["trim"])
+            for index in range(int(length/1.5)+1):
+                z = z1 + (z2-z1)*index/max(1, int(length/1.5))
+                s.detail(f"{name}Post{index}", (x, 4.17, z), (.1, .72, .1), mats["trim"])
+
+    roof_edge("RoofFrontRailing", (-9.8, -5.7), (9.8, -5.7), True)
+    roof_edge("RoofWestRailingBack", (-10.05, -18.1), (-10.05, -15.0), False)
+    roof_edge("RoofWestRailingFront", (-10.05, -11.6), (-10.05, -5.9), False)
 
     s.node("Chapel", properties='position = Vector3(23, 0, 29)')
     mesh = s.resource("CylinderMesh", f'material = {mats["cream"]}\ntop_radius = 4.3\nbottom_radius = 4.3\nheight = 5\nradial_segments = 16')
@@ -170,7 +223,10 @@ def build():
         x = side*18.2
         s.box(f"ArcadeRoof{side}", (x, 3.3, -10), (3.5, .18, 48), mats["roof"])
         for i in range(9):
-            s.box(f"Column{side}_{i}", (side*16.8, 1.55, -32+i*5.5), (.28, 3.1, .28), mats["cream"])
+            z = -32+i*5.5
+            s.box(f"Column{side}_{i}", (side*16.8, 1.55, z), (.28, 3.1, .28), mats["cream"])
+            s.detail(f"ColumnBase{side}_{i}", (side*16.8, .22, z), (.52, .44, .52), mats["trim"])
+            s.detail(f"ColumnCapital{side}_{i}", (side*16.8, 3.03, z), (.54, .24, .54), mats["trim"])
     s.box("RearWalkRoof", (0, 3.3, -33.8), (34, .18, 2.8), mats["roof"])
 
     # Perimeter collision follows the streets; the Muralla entrance is a gap.
@@ -189,7 +245,7 @@ def build():
         s.box(name+"Bed", (x, .12, z), (3.4, .24, 3.4), mats["green"])
         s.node(name, instance="tree", properties=f'position = {vec((x, .24, z))}')
     s.node("EastBench", instance="bench", properties='position = Vector3(11, 0, 9)')
-    s.node("BenchInteraction", instance="marker", properties='position = Vector3(11, 0.2, 8.1)\ndisplay_name = "Sit for a moment"\ninteraction_text = "You take a breath and let the courtyard sounds fill the quiet. No rush. The campus will still be here."')
+    s.node("BenchInteraction", instance="marker", properties='position = Vector3(11, 0.2, 8.1)\ndisplay_name = "Sit for a moment"\ninteraction_text = "You take a breath and let the courtyard sounds fill the quiet. No rush. The campus will still be here."\nhas_seat = true\nseat_offset = Vector3(0, -0.2, 0.9)')
 
     extensions = '\n'.join(f'[ext_resource type="{kind}" path="res://{path}" id="{key}"]' for key, kind, path in [
         ("world", "Script", "scripts/courtyard.gd"),

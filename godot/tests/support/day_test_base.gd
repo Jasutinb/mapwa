@@ -3,12 +3,15 @@ extends "res://tests/support/exploration_test_base.gd"
 
 var game: Node3D
 
-func reset_day() -> void:
+func reset_day(start_location: String = "home", add_student_id := false) -> void:
 	Input.flush_buffered_events()
 	if is_instance_valid(game):
 		game.level.controls.clear_controls()
 		game.free()
 	game = load("res://scenes/day_game.tscn").instantiate()
+	game.starting_location = start_location
+	if add_student_id:
+		game.session.inventory.add("student_id")
 	root.add_child(game)
 	current_scene = game
 	sync_level()

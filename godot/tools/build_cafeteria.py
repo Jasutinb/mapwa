@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from build_campus import Scene
-from build_day_spaces import action, material
+from build_day_spaces import action, material, room_trim
 
 
 SCENES = Path(__file__).resolve().parents[1] / "scenes"
@@ -18,9 +18,13 @@ def build():
     sky = material(scene, "0.55, 0.74, 0.82")
     apron = material(scene, "0.95, 0.91, 0.82")
     tray = material(scene, "0.78, 0.44, 0.22")
+    trim = material(scene, "0.61, 0.43, 0.28")
+    light = material(scene, "0.98, 0.85, 0.62")
+    rice = material(scene, "0.97, 0.91, 0.74")
     scene.node("CafeteriaWorld", parent=None, properties=(
         'script = ExtResource("world")\n'
-        'observation = "Campus Cafeteria  /  Grab a hot meal to restore energy, or return to the courtyard."'
+        'observation = "Campus Cafeteria  /  Grab a hot meal to restore energy, or return to the courtyard."\n'
+        'preferred_camera_distance = 2.35'
     ))
     environment = scene.resource("Environment", (
         "background_mode = 1\nbackground_color = Color(0.75, 0.82, 0.84, 1)\n"
@@ -42,6 +46,7 @@ def build():
     for side in [-1, 1]:
         for index, z in enumerate([-5, 0, 5]):
             scene.box(f"Window{side}_{index}", (side*8.85, 3, z), (.08, 2.2, 2.8), sky, solid=False)
+    room_trim(scene, cream, trim, light)
     scene.box("MenuBoard", (0, 2.7, -9.8), (7.6, 2.6, .08), slate, solid=False)
     for name, text, y in [
         ("MenuHeading", "HOT MEAL - P50", 3.15),
@@ -64,6 +69,10 @@ def build():
                 bench_z = z + bench_side*1.0
                 scene.box(f"{prefix}Bench{bench_side}", (x, .24, bench_z), (2.6, .48, .44), terracotta)
             scene.box(f"{prefix}Tray", (x, .92, z), (.7, .03, .45), tray, solid=False)
+            scene.box(f"{prefix}Plate", (x - .38, .95, z), (.48, .04, .4), apron, solid=False)
+            scene.box(f"{prefix}Rice", (x - .38, .99, z), (.3, .07, .27), rice, solid=False)
+            scene.box(f"{prefix}SideDish", (x + .42, .96, z), (.24, .08, .24), terracotta, solid=False)
+            scene.box(f"{prefix}Cup", (x + .72, 1.04, z + .18), (.16, .22, .16), apron, solid=False)
     scene.box("ServiceCounter", (0, .55, -7.2), (8.6, 1.1, 1.2), terracotta)
     scene.box("CounterTop", (0, 1.14, -7.2), (8.8, .08, 1.35), wood, solid=False)
     for index, tray_x in enumerate([-2.4, 0, 2.4]):

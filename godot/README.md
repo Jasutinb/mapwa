@@ -90,8 +90,9 @@ with E/ACT and use their backpack actions for daily practice, home charging,
 and commute budgeting. The backpack still holds five items; the Return items
 marker beside the bedroom shelf opens a panel to put selected items back home.
 They can be collected again later, including your notebook and ID.
-Practice and lessons currently apply their effects immediately; interactive
-minigames and lesson animations remain future work.
+Practice and lessons apply their effects with visible activity poses (and a
+glider launch in Classroom 101 on a completed daily lesson); interactive
+minigames remain future work.
 
 Esc opens the pause menu during exploration; MENU does the same on touch.
 Resume returns to play, and Controls explains the current input mode. Dialogue
@@ -113,8 +114,9 @@ See [the campus implementation notes](docs/campus-milestone-draft.md).
 
 The first playable visit includes one optional conversation, a bench, a
 noticeboard, a paper airplane, and a rooftop doodle. Interactions are repeatable
-for the current session. Bench and airplane interactions currently display text;
-visible sitting and airplane flight remain for a later interaction pass.
+for the current session. Bench interactions visibly seat the student, the lounge
+paper airplane and Classroom 101 lesson launch gliding paper airplanes, and Mom
+patrols the living room with rotating weekday/status-aware send-offs.
 The campus also includes walkable interior portals for the Cafeteria (₱50 meal
 restoring +40 energy), Programming Lab, Electronics Lab, and Library (quiet
 study, assignment drop-box, and Alex's lost calculator), plus Classmate Alex on
@@ -153,7 +155,7 @@ dock. The world, character, props, and HUD exist in the editor before play start
 | `scenes/lounge.tscn` | Original lounge template used when rebuilding Main Building geometry. |
 | `scenes/student.tscn` | Model and collision; select Student for movement speed, acceleration, jump, gravity, and look sensitivity. |
 | `scenes/exploration_hud.tscn` | Heading, observation, control-hint layout, and input surface. |
-| `scenes/props/bench.tscn`, `scenes/props/tree.tscn` | Reusable props. Saved edits update their instances throughout the campus. |
+| `scenes/props/bench.tscn`, `scenes/props/tree.tscn`, `scenes/props/paper_airplane.tscn` | Reusable props (slatted bench, clustered tree, gliding paper airplane). Saved edits update their instances throughout the worlds. |
 
 In `student.tscn`, select `CameraPivot/SpringArm` to change Spring Length, or its
 Camera child to change FOV. Save a change and press F5 to try it in the day game,

@@ -22,7 +22,7 @@ action_id = "classmate_alex"
 material_override = SubResource("Jacket")
 
 [node name="Backpack" type="MeshInstance3D" parent="Model"]
-position = Vector3(0, 0.98, 0.26)
+position = Vector3(0, 0.98, -0.26)
 mesh = SubResource("BackpackMesh")
 
 [node name="Name" parent="." index="1"]

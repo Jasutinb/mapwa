@@ -96,7 +96,52 @@ func collect_allowance() -> String:
 	money += ALLOWANCE
 	last_allowance_day = day
 	var note := _apply_quest_progress(QuestLog.FIRST_DAY, QuestLog.OBJ_TALK_TO_MOM)
-	return "Mom: Here's ₱250 for today. Your notebook is on the desk. Have a good day!" + note
+	var sendoffs := [
+		"Monday is a fresh start. Take your time.",
+		"Tuesday brings another chance to follow your curiosity.",
+		"Make Wednesday your own, one small step at a time.",
+		"Thursday is a good day to notice how far you've come.",
+		"Have a thoughtful Friday, and remember to pace yourself.",
+		"Saturday can be for exploring at your own speed.",
+		"A quiet Sunday is still a good day to make progress.",
+	]
+	var weekday := academics.weekday_for_day(day)
+	var progress := "You have not studied today yet; leave a little time for your notebook."
+	if last_study_day == day:
+		progress = "I hear you already studied today—well done."
+	elif last_class_day == day:
+		progress = "You already made it to class today; keep that good rhythm."
+	var energy_note := "You have plenty of energy for the day."
+	if energy <= 20:
+		energy_note = "You look low on energy; please rest or stop for a meal."
+	elif energy <= 45:
+		energy_note = "Keep an eye on your energy and take a break when you need one."
+	var stress_note := "Your stress is staying manageable."
+	if stats.stress >= 60:
+		stress_note = "You seem stressed; take a quiet moment between classes."
+	elif stats.stress >= 30:
+		stress_note = "A little breathing room may help with the stress."
+	var standing_note := "Your academic standing is steady."
+	if stats.grade_standing >= StudentStats.EXCELLENT_MINIMUM:
+		standing_note = "Excellent Standing—I'm proud of the care you're putting into school."
+	elif stats.grade_standing < StudentStats.GOOD_MINIMUM:
+		standing_note = "You're on %s; your standing needs care, but you can build it back one class at a time." % stats.standing_label()
+	var items_note := "Remember to pack your Student ID and notebook before you leave."
+	if inventory.has("student_id") and inventory.has("notebook"):
+		items_note = "You have your Student ID and notebook with you—you're ready to go."
+	elif inventory.has("student_id"):
+		items_note = "Your Student ID is ready; don't forget your notebook."
+	elif inventory.has("notebook"):
+		items_note = "Your notebook is packed; remember to bring your Student ID."
+	var sendoff: String = sendoffs[posmod(day - 1, sendoffs.size())]
+	return "Mom: Happy %s! Here's ₱250 for today. %s %s %s %s %s" % [
+		weekday,
+		sendoff,
+		progress,
+		energy_note,
+		stress_note,
+		standing_note + " " + items_note,
+	] + note
 
 func collect_notebook() -> String:
 	if inventory.has("notebook"):

@@ -65,6 +65,66 @@ albedo_color = Color(0.77254903, 0.60784316, 0.34509805, 1)
 material = SubResource("StandardMaterial3D_rq0rn")
 size = Vector3(0.43, 0.48, 0.2)
 
+[sub_resource type="StandardMaterial3D" id="Material_collar"]
+albedo_color = Color(0.94, 0.91, 0.82, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_collar"]
+material = SubResource("Material_collar")
+size = Vector3(0.38, 0.13, 0.39)
+
+[sub_resource type="BoxMesh" id="Mesh_sleeve"]
+material = SubResource("StandardMaterial3D_y87o8")
+size = Vector3(0.24, 0.22, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_shoe"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.27, 0.14, 0.38)
+
+[sub_resource type="BoxMesh" id="Mesh_belt"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.53, 0.09, 0.38)
+
+[sub_resource type="BoxMesh" id="Mesh_strap"]
+material = SubResource("StandardMaterial3D_rq0rn")
+size = Vector3(0.075, 0.62, 0.055)
+
+[sub_resource type="BoxMesh" id="Mesh_pocket"]
+material = SubResource("StandardMaterial3D_y87o8")
+size = Vector3(0.18, 0.2, 0.045)
+
+[sub_resource type="BoxMesh" id="Mesh_bangs"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.48, 0.16, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_mouth"]
+material = SubResource("StandardMaterial3D_a44nb")
+size = Vector3(0.08, 0.025, 0.025)
+
+[sub_resource type="BoxMesh" id="Mesh_notebook_cover"]
+material = SubResource("StandardMaterial3D_jl81m")
+size = Vector3(0.58, 0.035, 0.42)
+
+[sub_resource type="BoxMesh" id="Mesh_notebook_pages"]
+material = SubResource("Material_collar")
+size = Vector3(0.54, 0.025, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="Material_meal"]
+albedo_color = Color(0.93, 0.76, 0.42, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_meal_bowl"]
+material = SubResource("StandardMaterial3D_a44nb")
+top_radius = 0.25
+bottom_radius = 0.18
+height = 0.14
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_meal"]
+material = SubResource("Material_meal")
+top_radius = 0.18
+bottom_radius = 0.18
+height = 0.055
+radial_segments = 12
+
 [node name="Student" type="CharacterBody3D" unique_id=1353659598]
 script = ExtResource("1_student")
 collision_layer = 2
@@ -92,29 +152,104 @@ mesh = SubResource("BoxMesh_ndy7l")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.19)
 mesh = SubResource("BoxMesh_6x0n4")
 
+[node name="HairBangs" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.77, -0.2)
+mesh = SubResource("Mesh_bangs")
+
 [node name="LeftEye" type="MeshInstance3D" parent="Model" unique_id=455345127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.65, -0.22)
 mesh = SubResource("BoxMesh_ji03t")
-
-[node name="LeftArm" type="MeshInstance3D" parent="Model" unique_id=320784769]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.02, 0)
-mesh = SubResource("BoxMesh_45fxf")
 
 [node name="RightEye" type="MeshInstance3D" parent="Model" unique_id=1539757218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.65, -0.22)
 mesh = SubResource("BoxMesh_f6bik")
 
+[node name="Mouth" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.51, -0.225)
+mesh = SubResource("Mesh_mouth")
+
+[node name="Collar" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.42, 0)
+mesh = SubResource("Mesh_collar")
+
+[node name="Belt" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.67, 0)
+mesh = SubResource("Mesh_belt")
+
+[node name="Pocket" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.18, 1.04, -0.205)
+mesh = SubResource("Mesh_pocket")
+
+[node name="LeftStrap" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.2, 1.08, -0.205)
+rotation = Vector3(0, 0, -0.12)
+mesh = SubResource("Mesh_strap")
+
+[node name="RightStrap" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.2, 1.08, -0.205)
+rotation = Vector3(0, 0, 0.12)
+mesh = SubResource("Mesh_strap")
+
+[node name="Notebook" type="Node3D" parent="Model"]
+position = Vector3(0, 0.83, -0.34)
+rotation = Vector3(-0.2, 0, 0)
+visible = false
+
+[node name="Cover" type="MeshInstance3D" parent="Model/Notebook"]
+mesh = SubResource("Mesh_notebook_cover")
+
+[node name="Pages" type="MeshInstance3D" parent="Model/Notebook"]
+position = Vector3(0, 0.025, 0)
+mesh = SubResource("Mesh_notebook_pages")
+
+[node name="MealBowl" type="Node3D" parent="Model"]
+position = Vector3(0.34, 0.78, -0.34)
+visible = false
+
+[node name="Bowl" type="MeshInstance3D" parent="Model/MealBowl"]
+mesh = SubResource("Mesh_meal_bowl")
+
+[node name="Meal" type="MeshInstance3D" parent="Model/MealBowl"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("Mesh_meal")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model" unique_id=320784769]
+position = Vector3(-0.42, 1.02, 0)
+mesh = SubResource("BoxMesh_45fxf")
+
+[node name="Sleeve" type="MeshInstance3D" parent="Model/LeftArm"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("Mesh_sleeve")
+
 [node name="RightArm" type="MeshInstance3D" parent="Model" unique_id=978542802]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.02, 0)
+position = Vector3(0.42, 1.02, 0)
 mesh = SubResource("BoxMesh_vtbyq")
 
-[node name="LeftLeg" type="MeshInstance3D" parent="Model" unique_id=1658938350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.36, 0)
+[node name="Sleeve" type="MeshInstance3D" parent="Model/RightArm"]
+position = Vector3(0, 0.19, 0)
+mesh = SubResource("Mesh_sleeve")
+
+[node name="LeftLeg" type="Node3D" parent="Model" unique_id=1658938350]
+position = Vector3(-0.17, 0.68, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Model/LeftLeg"]
+position = Vector3(0, -0.32, 0)
 mesh = SubResource("BoxMesh_nwb4b")
 
-[node name="RightLeg" type="MeshInstance3D" parent="Model" unique_id=1168055784]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.36, 0)
+[node name="Shoe" type="MeshInstance3D" parent="Model/LeftLeg"]
+position = Vector3(0, -0.63, -0.05)
+mesh = SubResource("Mesh_shoe")
+
+[node name="RightLeg" type="Node3D" parent="Model" unique_id=1168055784]
+position = Vector3(0.17, 0.68, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Model/RightLeg"]
+position = Vector3(0, -0.32, 0)
 mesh = SubResource("BoxMesh_x32b4")
+
+[node name="Shoe" type="MeshInstance3D" parent="Model/RightLeg"]
+position = Vector3(0, -0.63, -0.05)
+mesh = SubResource("Mesh_shoe")
 
 [node name="Backpack" type="MeshInstance3D" parent="Model" unique_id=560278860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.26)
