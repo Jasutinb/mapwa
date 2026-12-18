@@ -14,12 +14,20 @@ signal planner_selected(index: int)
 signal planner_stepped(direction: int)
 signal planner_closed
 signal planner_touched(point: Vector2)
+signal whiteboard_selected(index: int)
+signal whiteboard_stepped(direction: int)
+signal whiteboard_submitted
+signal whiteboard_next
+signal whiteboard_course_stepped
+signal whiteboard_closed
+signal whiteboard_touched(point: Vector2)
 signal pause_toggled
 
 var inventory_enabled := false
 var inventory_active := false
 var planner_enabled := false
 var planner_active := false
+var whiteboard_active := false
 var pause_enabled := false
 var pause_active := false:
 	set(value):
@@ -96,20 +104,45 @@ func _input(event: InputEvent) -> void:
 		return
 	if pause_active:
 		return
-	if pause_enabled and not dialogue_active and not inventory_active and not planner_active:
+	if pause_enabled and not dialogue_active and not inventory_active and not planner_active and not whiteboard_active:
 		if event.is_action_pressed("cancel") or (event is InputEventScreenTouch and event.pressed and event.position.distance_to(menu_center()) < BUTTON_RADIUS):
 			if event is InputEventScreenTouch:
 				touch_visible = true
 			pause_toggled.emit()
 			get_viewport().set_input_as_handled()
 			return
-	if inventory_enabled and not planner_active and event.is_action_pressed("inventory"):
+	if inventory_enabled and not planner_active and not whiteboard_active and event.is_action_pressed("inventory"):
 		inventory_toggled.emit()
 		get_viewport().set_input_as_handled()
 		return
-	if planner_enabled and not inventory_active and not dialogue_active and event.is_action_pressed("planner"):
+	if planner_enabled and not inventory_active and not dialogue_active and not whiteboard_active and event.is_action_pressed("planner"):
 		planner_toggled.emit()
 		get_viewport().set_input_as_handled()
+		return
+	if whiteboard_active:
+		if event is InputEventScreenTouch:
+			touch_visible = true
+			if event.pressed:
+				whiteboard_touched.emit(event.position)
+			get_viewport().set_input_as_handled()
+		elif event is InputEventScreenDrag:
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed:
+			if event.is_action_pressed("cancel"):
+				whiteboard_closed.emit()
+			elif event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_4:
+				whiteboard_selected.emit(event.physical_keycode - KEY_1)
+			elif event.physical_keycode in [KEY_UP, KEY_LEFT]:
+				whiteboard_stepped.emit(-1)
+			elif event.physical_keycode in [KEY_DOWN, KEY_RIGHT]:
+				whiteboard_stepped.emit(1)
+			elif event.physical_keycode in [KEY_E, KEY_ENTER, KEY_KP_ENTER]:
+				whiteboard_submitted.emit()
+			elif event.physical_keycode == KEY_N:
+				whiteboard_next.emit()
+			elif event.physical_keycode == KEY_TAB:
+				whiteboard_course_stepped.emit()
+			get_viewport().set_input_as_handled()
 		return
 	if inventory_active:
 		if event is InputEventScreenTouch:
@@ -239,7 +272,7 @@ func _notification(what: int) -> void:
 		clear_controls()
 
 func _draw() -> void:
-	if not touch_visible or inventory_active or pause_active or planner_active:
+	if not touch_visible or inventory_active or pause_active or planner_active or whiteboard_active:
 		return
 	var ink := Color(0.08, 0.15, 0.19, 0.5)
 	draw_circle(stick_center(), STICK_RADIUS, ink)

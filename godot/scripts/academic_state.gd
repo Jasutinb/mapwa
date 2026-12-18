@@ -22,10 +22,12 @@ const EXAM_STRESS_FAIL := 12
 
 const WEEKLY_SCHEDULE := [
 	{"id": "mon-academics", "course": "Academics", "weekday": "Monday", "time": "08:00-09:30", "room": "classroom", "room_label": "Classroom 101", "skill": "academics"},
-	{"id": "mon-programming", "course": "Programming", "weekday": "Monday", "time": "10:00-11:30", "room": "programming_lab", "room_label": "Programming Lab", "skill": "programming"},
-	{"id": "tue-math", "course": "Math", "weekday": "Tuesday", "time": "08:00-09:30", "room": "library", "room_label": "Library", "skill": "math"},
-	{"id": "wed-electronics", "course": "Electronics", "weekday": "Wednesday", "time": "10:00-11:30", "room": "electronics_lab", "room_label": "Electronics Lab", "skill": "electronics"},
-	{"id": "thu-discipline", "course": "Discipline", "weekday": "Thursday", "time": "13:00-14:00", "room": "library", "room_label": "Library", "skill": "discipline"},
+	{"id": "mon-programming", "course": "Programming", "weekday": "Monday", "time": "10:00-11:30", "room": "programming_lab", "room_label": "Programming Lab (N302)", "skill": "programming"},
+	{"id": "tue-math", "course": "Math", "weekday": "Tuesday", "time": "08:00-09:30", "room": "classroom", "room_label": "Classroom 101", "skill": "math"},
+	{"id": "tue-physics", "course": "Physics", "weekday": "Tuesday", "time": "10:00-11:30", "room": "physics_lab", "room_label": "Physics Lab (W312)", "skill": "science"},
+	{"id": "wed-electronics", "course": "Electronics", "weekday": "Wednesday", "time": "10:00-11:30", "room": "electronics_lab", "room_label": "Electronics Lab (N305)", "skill": "electronics"},
+	{"id": "thu-chemistry", "course": "Chemistry", "weekday": "Thursday", "time": "08:00-09:30", "room": "chemistry_lab", "room_label": "Chemistry Lab (N401)", "skill": "science"},
+	{"id": "thu-ged", "course": "GED", "weekday": "Thursday", "time": "10:00-11:30", "room": "classroom", "room_label": "Classroom 101", "skill": "academics"},
 	{"id": "fri-academics", "course": "Academics", "weekday": "Friday", "time": "09:00-10:30", "room": "classroom", "room_label": "Classroom 101", "skill": "academics"},
 ]
 
