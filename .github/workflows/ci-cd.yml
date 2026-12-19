@@ -4,17 +4,20 @@ on:
   pull_request:
     branches:
       - master
+      - staging
   push:
     branches:
       - master
+      - staging
+      - 'feature/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/feature/') }}
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -37,6 +40,10 @@ jobs:
       - name: Run launcher process-boundary checks
         shell: pwsh
         run: ./godot/tests/launcher_test.ps1
+
+      - name: Run deployment process-boundary checks
+        shell: pwsh
+        run: ./godot/tests/deploy_test.ps1
 
       - name: Cache Godot editor
         id: cache-godot
@@ -115,14 +122,106 @@ jobs:
           path: godot/build/mapwa-web.zip
           if-no-files-found: error
 
-  deploy-itch:
-    name: Deploy to itch.io
+  deploy-dev-pages:
+    name: Deploy dev preview to GitHub Pages
     runs-on: ubuntu-latest
     needs: export-web
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/feature/')
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
+
+    env:
+      TARGET_BRANCH: ${{ github.ref_name }}
+      TARGET_SHA: ${{ github.sha }}
+      REPO_SLUG: ${{ github.repository }}
+      DEV_PAGES_BASE_URL: ${{ vars.DEV_PAGES_BASE_URL }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Download Web archive
+        uses: actions/download-artifact@v8
+        with:
+          name: mapwa-web
+          path: ${{ runner.temp }}/web-artifact
+
+      - name: Unpack Web archive and load existing gh-pages tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "${RUNNER_TEMP}/web-build" "${RUNNER_TEMP}/pages-tree"
+          mkdir -p "${RUNNER_TEMP}/web-build" "${RUNNER_TEMP}/pages-tree"
+          unzip -q "${RUNNER_TEMP}/web-artifact/mapwa-web.zip" -d "${RUNNER_TEMP}/web-build"
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --depth=1 origin gh-pages
+            git archive origin/gh-pages | tar -x -C "${RUNNER_TEMP}/pages-tree"
+          fi
+
+      - name: Stage feature preview in gh-pages tree
+        id: publish
+        shell: pwsh
+        run: |
+          $params = @{
+              Action    = 'Publish'
+              PagesRoot = (Join-Path $env:RUNNER_TEMP 'pages-tree')
+              Branch    = $env:TARGET_BRANCH
+              SourceDir = (Join-Path $env:RUNNER_TEMP 'web-build')
+              CommitSha = $env:TARGET_SHA
+              RepoSlug  = $env:REPO_SLUG
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:DEV_PAGES_BASE_URL)) {
+              $params['BaseUrl'] = $env:DEV_PAGES_BASE_URL
+          }
+          ./godot/tools/update_dev_pages.ps1 @params
+
+      - name: Publish squashed gh-pages branch
+        shell: bash
+        env:
+          PREVIEW_URL: ${{ steps.publish.outputs.preview_url }}
+          ROOT_URL: ${{ steps.publish.outputs.root_url }}
+          PREVIEW_SLUG: ${{ steps.publish.outputs.slug }}
+        run: |
+          set -euo pipefail
+          git checkout --orphan gh-pages-next
+          git rm -rf --quiet .
+          cp -a "${RUNNER_TEMP}/pages-tree/." .
+          git add -A
+          short_sha="${TARGET_SHA:0:12}"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Deploy dev preview for ${TARGET_BRANCH} (${short_sha})"
+          git push --force origin HEAD:gh-pages
+
+          {
+            echo "### Dev Feature Preview Deployed"
+            echo "- **Environment:** \`dev\` (GitHub Pages)"
+            echo "- **Branch:** \`${TARGET_BRANCH}\`"
+            echo "- **Commit:** \`${short_sha}\`"
+            echo "- **Preview URL:** ${PREVIEW_URL}"
+            echo "- **All Dev Previews:** ${ROOT_URL}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  deploy-itch:
+    name: Deploy to itch.io (${{ github.ref == 'refs/heads/staging' && 'staging' || 'prod' }})
+    runs-on: ubuntu-latest
+    needs: export-web
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/master')
+    concurrency:
+      group: itch-deploy-${{ github.ref_name }}
+      cancel-in-progress: false
 
     env:
       BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_STAGING_CHANNEL: ${{ vars.ITCH_STAGING_CHANNEL }}
+      ITCH_PROD_CHANNEL: ${{ vars.ITCH_PROD_CHANNEL }}
+      DEPLOY_ENV: ${{ github.ref == 'refs/heads/staging' && 'staging' || 'prod' }}
+      TARGET_BRANCH: ${{ github.ref_name }}
+      TARGET_SHA: ${{ github.sha }}
 
     steps:
       - name: Check out repository
@@ -152,4 +251,19 @@ jobs:
 
       - name: Deploy Web archive to itch.io
         shell: pwsh
-        run: ./run-deploy.ps1 -SkipExport
+        run: |
+          ./run-deploy.ps1 -SkipExport -Environment $env:DEPLOY_ENV
+          $shortSha = $env:TARGET_SHA.Substring(0, [Math]::Min(12, $env:TARGET_SHA.Length))
+          $channel = if ($env:DEPLOY_ENV -eq 'staging') {
+              if ($env:ITCH_STAGING_CHANNEL) { $env:ITCH_STAGING_CHANNEL } else { 'jbautista/mapwa-staging:web' }
+          } else {
+              if ($env:ITCH_PROD_CHANNEL) { $env:ITCH_PROD_CHANNEL } else { 'jbautista/mapwa:web' }
+          }
+          $summary = @(
+              "### itch.io Deployment Complete",
+              "- **Environment:** ``$($env:DEPLOY_ENV)``",
+              "- **Branch:** ``$($env:TARGET_BRANCH)``",
+              "- **Commit:** ``$shortSha``",
+              "- **Target Channel:** ``$channel``"
+          ) -join "`n"
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "$summary`n"
