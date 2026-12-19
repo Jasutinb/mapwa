@@ -255,7 +255,13 @@ if ($Check) {
         }
     }
 
-    Compress-Archive -Path (Join-Path $webOutDir '*') -DestinationPath $webZipPath -Force
+    $previousProgress = $ProgressPreference
+    $ProgressPreference = 'SilentlyContinue'
+    try {
+        Compress-Archive -Path (Join-Path $webOutDir '*') -DestinationPath $webZipPath -Force
+    } finally {
+        $ProgressPreference = $previousProgress
+    }
     if (-not (Test-Path -LiteralPath $webZipPath) -or (Get-Item -LiteralPath $webZipPath).Length -le 0) {
         Write-Error "Failed to create web export archive at $webZipPath"
         exit 1

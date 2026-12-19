@@ -1,15 +1,19 @@
 param(
     [switch]$DryRun,
     [switch]$SkipExport,
+    [ValidateSet('staging', 'prod')]
+    [string]$Environment = 'prod',
     [string]$UserVersion,
-    [string]$Channel = 'jbautista/mapwa:web',
-    [string]$GodotPath
+    [string]$Channel,
+    [string]$ZipPath,
+    [string]$GodotPath,
+    [string]$ButlerPath = 'butler'
 )
 
 $ErrorActionPreference = 'Stop'
 
 $projectRoot = $PSScriptRoot
-$webZip = Join-Path $projectRoot 'godot/build/mapwa-web.zip'
+$webZip = if (-not [string]::IsNullOrWhiteSpace($ZipPath)) { $ZipPath } else { Join-Path $projectRoot 'godot/build/mapwa-web.zip' }
 
 if (-not $SkipExport) {
     $exportArgs = @('-ExportWeb')
@@ -26,34 +30,63 @@ if (-not (Test-Path -LiteralPath $webZip) -or (Get-Item -LiteralPath $webZip).Le
     throw "Web export archive not found or empty: $webZip"
 }
 
-function Get-DeployUserVersion {
-    if ($UserVersion) {
-        return $UserVersion
+function Get-DeployChannel {
+    if (-not [string]::IsNullOrWhiteSpace($Channel)) {
+        return $Channel.Trim()
     }
 
-    if ($env:GITHUB_SHA) {
-        return $env:GITHUB_SHA.Substring(0, [Math]::Min(12, $env:GITHUB_SHA.Length))
+    if ($Environment -eq 'staging') {
+        if (-not [string]::IsNullOrWhiteSpace($env:ITCH_STAGING_CHANNEL)) {
+            return $env:ITCH_STAGING_CHANNEL.Trim()
+        }
+        return 'jbautista/mapwa-staging:web'
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($env:ITCH_PROD_CHANNEL)) {
+        return $env:ITCH_PROD_CHANNEL.Trim()
+    }
+    return 'jbautista/mapwa:web'
+}
+
+function Get-BaseVersion {
+    if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_SHA)) {
+        $sha = $env:GITHUB_SHA.Trim()
+        return $sha.Substring(0, [Math]::Min(12, $sha.Length))
     }
 
     $gitVersion = (& git rev-parse --short=12 HEAD 2>$null)
     if ($LASTEXITCODE -eq 0 -and $gitVersion) {
-        return $gitVersion.Trim()
+        return "$gitVersion".Trim()
     }
 
     return Get-Date -Format 'yyyyMMdd-HHmmss'
 }
 
+function Get-DeployUserVersion {
+    if (-not [string]::IsNullOrWhiteSpace($UserVersion)) {
+        return $UserVersion.Trim()
+    }
+
+    $baseVersion = Get-BaseVersion
+    if ($Environment -eq 'staging') {
+        return "staging-$baseVersion"
+    }
+
+    return $baseVersion
+}
+
+$resolvedChannel = Get-DeployChannel
 $resolvedUserVersion = Get-DeployUserVersion
 
 $butlerArgs = @('push')
 if ($DryRun) {
     $butlerArgs += '--dry-run'
 }
-$butlerArgs += @($webZip, $Channel, '--userversion', $resolvedUserVersion)
+$butlerArgs += @($webZip, $resolvedChannel, '--userversion', $resolvedUserVersion)
 
-Write-Host "Deploying $webZip to $Channel (version: $resolvedUserVersion)"
+Write-Host "Deploying $webZip to $resolvedChannel (environment: $Environment, version: $resolvedUserVersion)"
 
-& butler @butlerArgs
+& $ButlerPath @butlerArgs
 if ($LASTEXITCODE -ne 0) {
     throw "butler push failed. Exit code: $LASTEXITCODE"
 }
