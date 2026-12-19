@@ -178,11 +178,12 @@ doctest installation is needed.
 ./run-godot.ps1 -Check
 ```
 
-When changing the launcher, also run its process-boundary checks (no Godot
-installation required):
+When changing the launcher or deployment scripts, also run their process-boundary
+checks (no Godot or Butler installation required):
 
 ```powershell
 ./godot/tests/launcher_test.ps1
+./godot/tests/deploy_test.ps1
 ```
 
 Checks drive actual keyboard/mouse and touch events through Godot, then verify
@@ -243,11 +244,15 @@ This writes the Web build to `godot/build/web/` and archives `godot/build/mapwa-
 support disabled for simple static hosting (itch.io, GitHub Pages, Cloudflare Pages).
 Serve the exported `index.html` over HTTP(S), not by double-clicking it.
 
-Push a Web build to itch.io locally with `./run-deploy.ps1` (uses `butler`).
-`.github/workflows/ci-cd.yml` runs launcher and Godot checks, exports `mapwa-web.zip`,
-and deploys `master` builds to `jbautista/mapwa:web`. Android and iOS use their own
-export presets and platform SDK/toolchain setup; native mobile and browser-on-mobile
-remain separate test targets.
+Push a Web build to itch.io locally with `./run-deploy.ps1` (`prod`: `jbautista/mapwa:web`)
+or `./run-deploy.ps1 -Environment staging` (`staging`: `jbautista/mapwa-staging:web`),
+using `butler`. `.github/workflows/ci-cd.yml` runs launcher, deployment, and Godot checks,
+exports `mapwa-web.zip`, publishes isolated `feature/*` (`dev`) Web previews to GitHub Pages
+(`gh-pages` branch under `dev/<branch-slug>/`, cleaned up on branch deletion by
+`.github/workflows/cleanup-dev-pages.yml`), deploys `staging` builds to
+`jbautista/mapwa-staging:web`, and deploys `master` (`prod`) builds to `jbautista/mapwa:web`.
+Android and iOS use their own export presets and platform SDK/toolchain setup; native mobile
+and browser-on-mobile remain separate test targets.
 
 ## First playtest
 

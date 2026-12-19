@@ -33,10 +33,11 @@ Run the headless gameplay/input integration checks:
 ./run-godot.ps1 -Check
 ```
 
-Run the launcher process-boundary checks:
+Run the launcher and deployment process-boundary checks:
 
 ```powershell
 ./godot/tests/launcher_test.ps1
+./godot/tests/deploy_test.ps1
 ```
 
 ## Export and deploy
@@ -47,22 +48,31 @@ Export a single-threaded Web build to `godot/build/web/` and package `godot/buil
 ./run-godot.ps1 -ExportWeb
 ```
 
-Export and push the Web archive to itch.io (`jbautista/mapwa:web`, requires `butler` and authentication):
+Export and push the Web archive to itch.io (`prod` defaults to `jbautista/mapwa:web`, `staging` defaults to `jbautista/mapwa-staging:web`; requires `butler` and authentication):
 
 ```powershell
-./run-deploy.ps1
+./run-deploy.ps1                        # prod (jbautista/mapwa:web)
+./run-deploy.ps1 -Environment staging   # staging (jbautista/mapwa-staging:web)
 ```
 
-The GitHub Actions workflow in `.github/workflows/ci-cd.yml` runs launcher and Godot
-integration checks on PRs and `master` pushes, exports and uploads `mapwa-web.zip`,
-and deploys `master` builds to itch.io via `BUTLER_API_KEY`.
+GitHub Actions workflows automate three Web deployment environments:
+
+| Environment | Git branch | Target |
+| --- | --- | --- |
+| `dev` | `feature/**` | GitHub Pages (`https://jasutinb.github.io/mapwa/dev/<branch-slug>/`, auto-cleaned when branch is deleted) |
+| `staging` | `staging` | itch.io (`jbautista/mapwa-staging:web`, override via `ITCH_STAGING_CHANNEL`) |
+| `prod` | `master` | itch.io (`jbautista/mapwa:web`, override via `ITCH_PROD_CHANNEL`) |
+
+Pull requests targeting `staging` or `master` run launcher checks, Godot gameplay suites, and Web export validation without deploying.
 
 ## Project structure
 
 - `godot/` — Godot 4 project (`scenes/`, `scripts/`, `tests/`, `tools/`, `docs/`, `export_presets.cfg`).
 - `run-godot.ps1` — Windows launcher for playing, opening the editor, running checks, and exporting Web builds.
-- `run-deploy.ps1` — Exports and pushes the Web archive to itch.io via `butler`.
-- `.github/workflows/ci-cd.yml` — Linux (`ubuntu-latest`) CI/CD pipeline for checks, Web export, and itch.io deployment.
+- `run-deploy.ps1` — Exports and pushes the Web archive to `staging` or `prod` itch.io targets via `butler`.
+- `godot/tools/update_dev_pages.ps1` — Publishes and cleans isolated `feature/*` Web previews in the `gh-pages` tree.
+- `.github/workflows/ci-cd.yml` — Linux (`ubuntu-latest`) CI/CD pipeline for checks, Web export, `dev` GitHub Pages previews, and `staging`/`prod` itch.io deployments.
+- `.github/workflows/cleanup-dev-pages.yml` — Removes deleted `feature/*` preview directories from `gh-pages`.
 
 ## Contribution workflow
 
