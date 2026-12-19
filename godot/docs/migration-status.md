@@ -114,9 +114,12 @@ for reference while porting remaining features.
 
 - Implemented: Godot source and launcher committed; saved `Web` and `Windows Desktop`
   export presets in `godot/export_presets.cfg`; reproducible `./run-godot.ps1 -ExportWeb`
-  command with artifact validation and zip packaging; pinned Godot 4.7.2 CI/CD workflow
-  in `.github/workflows/ci-cd.yml` running launcher checks, headless Godot suites,
-  Web export, and `master` itch.io deployment (`run-deploy.ps1`).
+  command with artifact validation and zip packaging; pinned Godot 4.7.2 multi-environment
+  CI/CD workflows in `.github/workflows/ci-cd.yml` and `.github/workflows/cleanup-dev-pages.yml`
+  running launcher/deployment/gameplay checks, Web export, per-branch `feature/*` (`dev`)
+  GitHub Pages previews with automatic deletion cleanup, `staging` itch.io deployment
+  (`jbautista/mapwa-staging:web`), and `master` (`prod`) itch.io deployment
+  (`jbautista/mapwa:web`) via `run-deploy.ps1`.
 - Validate the exported web game, browser input, rendering, loading, and performance
   on desktop and physical phones, and verify the live hosted itch.io build after merging
   to `master`. Headless gameplay checks do not cover browser/device behavior.

@@ -1,0 +1,82 @@
+name: Cleanup Dev Preview
+
+on:
+  delete:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup-dev-pages:
+    name: Remove deleted feature/* preview from GitHub Pages
+    runs-on: ubuntu-latest
+    if: github.event.ref_type == 'branch' && startsWith(github.event.ref, 'feature/')
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
+
+    env:
+      DELETED_BRANCH: ${{ github.event.ref }}
+      REPO_SLUG: ${{ github.repository }}
+      DEV_PAGES_BASE_URL: ${{ vars.DEV_PAGES_BASE_URL }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Load existing gh-pages tree
+        id: fetch
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "${RUNNER_TEMP}/pages-tree"
+          mkdir -p "${RUNNER_TEMP}/pages-tree"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --depth=1 origin gh-pages
+            git archive origin/gh-pages | tar -x -C "${RUNNER_TEMP}/pages-tree"
+            echo "has_pages=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "has_pages=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Remove branch preview from gh-pages tree
+        id: remove
+        if: steps.fetch.outputs.has_pages == 'true'
+        shell: pwsh
+        run: |
+          $params = @{
+              Action    = 'Delete'
+              PagesRoot = (Join-Path $env:RUNNER_TEMP 'pages-tree')
+              Branch    = $env:DELETED_BRANCH
+              RepoSlug  = $env:REPO_SLUG
+          }
+          if (-not [string]::IsNullOrWhiteSpace($env:DEV_PAGES_BASE_URL)) {
+              $params['BaseUrl'] = $env:DEV_PAGES_BASE_URL
+          }
+          ./godot/tools/update_dev_pages.ps1 @params
+
+      - name: Publish updated gh-pages branch
+        if: steps.fetch.outputs.has_pages == 'true' && steps.remove.outputs.changed == 'true'
+        shell: bash
+        env:
+          REMOVED_SLUG: ${{ steps.remove.outputs.slug }}
+          ROOT_URL: ${{ steps.remove.outputs.root_url }}
+        run: |
+          set -euo pipefail
+          git checkout --orphan gh-pages-next
+          git rm -rf --quiet .
+          cp -a "${RUNNER_TEMP}/pages-tree/." .
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Remove dev preview for deleted branch ${DELETED_BRANCH}"
+          git push --force origin HEAD:gh-pages
+
+          {
+            echo "### Dev Feature Preview Removed"
+            echo "- **Deleted Branch:** \`${DELETED_BRANCH}\`"
+            echo "- **Removed Directory:** \`dev/${REMOVED_SLUG}/\`"
+            echo "- **All Dev Previews:** ${ROOT_URL}"
+          } >> "${GITHUB_STEP_SUMMARY}"
