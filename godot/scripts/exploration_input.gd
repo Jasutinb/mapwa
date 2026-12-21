@@ -21,6 +21,7 @@ signal whiteboard_next
 signal whiteboard_course_stepped
 signal whiteboard_closed
 signal whiteboard_touched(point: Vector2)
+signal whiteboard_clicked(point: Vector2)
 signal pause_toggled
 
 var inventory_enabled := false
@@ -270,6 +271,13 @@ func clear_controls() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		clear_controls()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if pause_active:
+		return
+	if whiteboard_active and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		whiteboard_clicked.emit(event.position)
+		get_viewport().set_input_as_handled()
 
 func _draw() -> void:
 	if not touch_visible or inventory_active or pause_active or planner_active or whiteboard_active:

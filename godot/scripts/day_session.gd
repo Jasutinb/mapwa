@@ -369,7 +369,7 @@ func submit_whiteboard_answer(course: String, choice_index: int) -> Dictionary:
 			"xp_reward": 0,
 			"skill": "",
 			"daily_bonus_awarded": false,
-			"message": "Bring your Student ID or today's temporary pass to use the classroom whiteboard.",
+			"message": "Bring your Student ID or pass to use the whiteboard.",
 		}
 	if not (course in whiteboard.courses_for_room(location)):
 		return {
@@ -378,7 +378,7 @@ func submit_whiteboard_answer(course: String, choice_index: int) -> Dictionary:
 			"xp_reward": 0,
 			"skill": "",
 			"daily_bonus_awarded": false,
-			"message": "That course is not on this room's whiteboard.",
+			"message": "Subject not on this whiteboard.",
 		}
 	var result := whiteboard.submit_answer(course, day, choice_index)
 	var reward := int(result.get("xp_reward", 0))

@@ -55,16 +55,16 @@ func test_wrong_answer_hint_and_daily_bonus() -> void:
 	var wrong_idx := posmod(correct_idx + 1, 4)
 
 	var wrong := state.submit_answer("programming", 1, wrong_idx)
-	check(wrong.ok and not wrong.correct and wrong.xp_reward == 0 and not wrong.daily_bonus_awarded,
-		"Wrong answer grants 0 XP and does not consume daily bonus")
+	check(wrong.ok and not wrong.correct and int(wrong.choice_index) == wrong_idx and wrong.xp_reward == 0 and not wrong.daily_bonus_awarded,
+		"Wrong answer reports choice_index, grants 0 XP, and does not consume daily bonus")
 	check(String(wrong.message).contains("Hint:") and state.solved_count("programming") == 0,
 		"Wrong answer provides problem hint without marking problem solved")
 	check(not state.is_daily_bonus_claimed("programming", 1),
 		"Wrong answer leaves daily bonus available")
 
 	var right := state.submit_answer("programming", 1, correct_idx)
-	check(right.ok and right.correct and right.daily_bonus_awarded and right.xp_reward == WhiteboardState.DAILY_XP_REWARD,
-		"First correct answer of the day awards +5 skill XP")
+	check(right.ok and right.correct and int(right.choice_index) == correct_idx and right.daily_bonus_awarded and right.xp_reward == WhiteboardState.DAILY_XP_REWARD,
+		"First correct answer of the day reports choice_index and awards +5 skill XP")
 	check(right.skill == "programming" and state.solved_count("programming") == 1 and state.is_daily_bonus_claimed("programming", 1),
 		"Correct answer records mastery count and marks daily bonus claimed")
 
@@ -78,8 +78,8 @@ func test_practice_mode_and_next_day_reset() -> void:
 	var practice := state.submit_answer("chemistry", 1, int(p2["correct_index"]))
 	check(practice.ok and practice.correct and not practice.daily_bonus_awarded and practice.xp_reward == 0,
 		"Solving another problem on the same day runs in practice mode with 0 extra XP")
-	check(state.solved_count("chemistry") == 2 and String(practice.message).contains("Practice mode"),
-		"Practice mode increments mastery count and explains bonus was already claimed")
+	check(state.solved_count("chemistry") == 2 and String(practice.message).contains("Practice"),
+		"Practice mode increments mastery count and notes practice solve")
 
 	var p3 := state.advance_problem("chemistry", 2)
 	var day2 := state.submit_answer("chemistry", 2, int(p3["correct_index"]))
@@ -119,8 +119,8 @@ func test_session_admission_and_skill_awards() -> void:
 		"Solving Math whiteboard in Classroom 101 awards +5 math XP")
 
 	var summary := session.whiteboard_wall_summary("math")
-	check(bool(summary.get("solved", false)) and String(summary.get("status", "")).contains("Daily Math board solved"),
-		"3D wall summary reflects solved daily board state")
+	check(bool(summary.get("solved", false)) and String(summary.get("problem_prompt", "")) == String(math_data["problem"]["prompt"]),
+		"3D wall summary includes live problem prompt and solved state")
 
 func test_instance_isolation() -> void:
 	var a := WhiteboardState.new()

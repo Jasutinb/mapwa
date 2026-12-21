@@ -1,5 +1,5 @@
 extends "res://tools/capture_day.gd"
-## Capture rendered frames of the new 3D whiteboards, Chemistry/Physics Labs, and modal UI.
+## Capture rendered frames of the 3D in-world whiteboards (ambient, focused, retry, solved) and labs.
 
 func capture() -> void:
 	root.size = Vector2i(1280, 720)
@@ -9,7 +9,7 @@ func capture() -> void:
 	current_scene = game
 	game.session.inventory.add("student_id")
 
-	# 1. Classroom 101 3D Whiteboard + open Lecture modal with feedback
+	# 1. Classroom 101 Ambient 3D Whiteboard + Focused 3D board flow
 	game.session.location = "campus"
 	game.session.enter_room("classroom")
 	game._enter_location()
@@ -19,7 +19,13 @@ func capture() -> void:
 
 	game.level.player.position = Vector3(3.4, 0.1, -7.0)
 	game._on_action_requested("whiteboard")
+	var board: Node3D = game.level.world.get_node("WhiteboardProp")
+	board.focus_camera(game.level.player.camera, true)
+	await settled_frame("whiteboard-modal-initial.png")
+	game.whiteboard_panel.select_choice(1)
+	game.whiteboard_panel.submit_selected()
 	game.whiteboard_panel.select_choice(0)
+	await settled_frame("whiteboard-modal-retry.png")
 	game.whiteboard_panel.submit_selected()
 	await settled_frame("whiteboard-modal-lecture.png")
 	game._close_whiteboard()

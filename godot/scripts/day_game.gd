@@ -54,6 +54,7 @@ var arriving_from_campus := false
 var returning_from_room := ""
 var pending_confirmation := ""
 var active_whiteboard_course := ""
+var _hidden_whiteboard_nodes: Array[Node3D] = []
 
 func _ready() -> void:
 	session.location = starting_location
@@ -71,6 +72,7 @@ func _enter_location() -> void:
 		level.queue_free()
 	pending_confirmation = ""
 	active_whiteboard_course = ""
+	_hidden_whiteboard_nodes.clear()
 	match session.location:
 		"home": level = HOME.instantiate()
 		"intramuros": level = INTRAMUROS.instantiate()
@@ -130,6 +132,7 @@ func _enter_location() -> void:
 	level.controls.whiteboard_course_stepped.connect(whiteboard_panel.step_course)
 	level.controls.whiteboard_closed.connect(_close_whiteboard)
 	level.controls.whiteboard_touched.connect(whiteboard_panel.touch_at)
+	level.controls.whiteboard_clicked.connect(whiteboard_panel.click_board_at)
 	whiteboard_panel.answer_submitted.connect(_on_whiteboard_answer_submitted)
 	whiteboard_panel.next_requested.connect(_on_whiteboard_next_requested)
 	whiteboard_panel.course_selected.connect(_on_whiteboard_course_selected)
@@ -356,12 +359,34 @@ func _close_planner() -> void:
 	level.player.movement_locked = false
 	level.interaction_lockout = 0.18
 
+func _set_whiteboard_world_chrome_visible(show_chrome: bool) -> void:
+	var presentation := level.hud.get_node_or_null("Presentation")
+	if presentation != null:
+		presentation.visible = show_chrome
+	if is_instance_valid(level.player) and is_instance_valid(level.player.model):
+		level.player.model.visible = show_chrome
+	if not show_chrome:
+		_hidden_whiteboard_nodes.clear()
+		for target in get_tree().get_nodes_in_group("interactable"):
+			if not level.world.is_ancestor_of(target):
+				continue
+			for child_name in ["Marker", "Label"]:
+				var child := target.get_node_or_null(child_name)
+				if child is Node3D and child.visible:
+					child.visible = false
+					_hidden_whiteboard_nodes.append(child)
+	else:
+		for node in _hidden_whiteboard_nodes:
+			if is_instance_valid(node):
+				node.visible = true
+		_hidden_whiteboard_nodes.clear()
+
 func _open_whiteboard() -> void:
 	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.inventory_active or level.controls.planner_active or level.controls.whiteboard_active:
 		return
 	var data := session.whiteboard_data(active_whiteboard_course)
 	if data.is_empty():
-		level.show_message("This room does not have an active class whiteboard.")
+		level.show_message("No whiteboard here.")
 		return
 	active_whiteboard_course = String(data.get("active_course", ""))
 	level.controls.clear_controls()
@@ -371,12 +396,28 @@ func _open_whiteboard() -> void:
 	level.player.velocity.x = 0
 	level.player.velocity.z = 0
 	level.hud.show_interaction("", "")
+	var board := level.world.get_node_or_null("WhiteboardProp")
+	whiteboard_panel.bind_board(board)
+	if board != null:
+		_set_whiteboard_world_chrome_visible(false)
+		if board.has_method("set_focused"):
+			board.call("set_focused", true)
+		if board.has_method("focus_camera"):
+			board.call("focus_camera", level.player.camera)
 	whiteboard_panel.open(data)
 
 func _close_whiteboard() -> void:
 	if not whiteboard_panel.visible:
 		return
 	whiteboard_panel.hide()
+	var board := level.world.get_node_or_null("WhiteboardProp")
+	if board != null:
+		if board.has_method("set_focused"):
+			board.call("set_focused", false)
+		if board.has_method("release_camera"):
+			board.call("release_camera", level.player.camera)
+		_set_whiteboard_world_chrome_visible(true)
+	whiteboard_panel.bind_board(null)
 	level.controls.whiteboard_active = false
 	level.controls.clear_controls()
 	level.player.movement_locked = false

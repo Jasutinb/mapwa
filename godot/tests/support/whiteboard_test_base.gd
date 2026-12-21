@@ -1,9 +1,30 @@
 extends "res://tests/support/student_life_test_base.gd"
-## Shared desktop and touch integration scenarios for interactive class whiteboards.
+## Shared desktop and touch integration scenarios for interactive 3D class whiteboards.
+
+func _click_screen(point: Vector2) -> void:
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.position = point
+	down.global_position = point
+	down.pressed = true
+	Input.parse_input_event(down)
+	await frames(2)
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.position = point
+	up.global_position = point
+	up.pressed = false
+	Input.parse_input_event(up)
+	await frames(2)
 
 func select_wb_choice(index: int, use_touch: bool) -> void:
+	var wall_board: Node3D = campus.world.get_node("WhiteboardProp")
 	if use_touch:
-		await tap_panel(game.whiteboard_panel.choices_box.get_child(index))
+		var screen_pt: Vector2 = wall_board.choice_screen_center(index)
+		touch(9, screen_pt, true)
+		await frames(2)
+		touch(9, screen_pt, false)
+		await frames(2)
 	else:
 		key(KEY_1 + index, true)
 		await frames(2)
@@ -56,14 +77,23 @@ func test_whiteboards(use_touch: bool) -> void:
 	await approach(Vector3(7.0, .1, -9.5))
 	await act(use_touch)
 	check(game.session.location == "classroom", "Entered Classroom 101")
+
+	var wall_board: Node3D = campus.world.get_node("WhiteboardProp")
+	var acad_prob: Dictionary = game.session.whiteboard.current_problem("academics", game.session.day)
+	check(wall_board.ambient_prompt_text() == String(acad_prob["prompt"]) and not wall_board.surface.focused,
+		"Ambient 3D classroom whiteboard displays the live question prompt before opening")
+
 	await approach(Vector3(3.4, .1, -7.0))
 	check(campus.nearby != null and campus.nearby.action_id == "whiteboard",
 		"Classroom 101 front-east aisle reaches Whiteboard cleanly")
 	await act(use_touch)
+	await frames(3)
 	check(game.whiteboard_panel.visible and controls.whiteboard_active and player.movement_locked,
-		"Whiteboard modal opens via player interaction and locks movement")
+		"Whiteboard opens via player interaction and locks movement")
+	check(wall_board.board_camera.current and not player.camera.current and wall_board.surface.focused and not campus.hud.get_node("Presentation").visible and not player.model.visible,
+		"Opening whiteboard focuses 3D BoardCamera, shows choices on board, and hides HUD chrome & student model")
 	check(game.whiteboard_panel.course_tabs.visible and game.whiteboard_panel.course_tabs.get_child_count() == 3,
-		"Classroom 101 whiteboard displays Academics, Math, and GED tabs")
+		"Classroom 101 whiteboard displays Academics, Math, and GED pills above frame")
 
 	# Movement, camera, and modal stacking isolation while Whiteboard is open.
 	var start: Vector3 = player.position
@@ -92,35 +122,62 @@ func test_whiteboards(use_touch: bool) -> void:
 		"Pause, Backpack, and Student Planner cannot stack over Whiteboard")
 	controls.clear_controls()
 
-	# Wrong answer -> hint, 0 XP.
-	var acad_prob: Dictionary = game.session.whiteboard.current_problem("academics", game.session.day)
-	var wrong_idx := posmod(int(acad_prob["correct_index"]) + 1, 4)
-	await select_wb_choice(wrong_idx, use_touch)
+	# Initial open state: no choice pre-selected, Check disabled.
+	check(game.whiteboard_panel.selected_choice == -1 and game.whiteboard_panel.check_button.disabled and game.whiteboard_panel.check_button.text == "Check" and game.whiteboard_panel.next_button.visible,
+		"Whiteboard opens with no pre-selected choice and Check disabled")
 	await submit_wb(use_touch)
+	check(game.session.skills.get_xp("academics") == 0 and game.whiteboard_panel.selected_choice == -1,
+		"Pressing Check before picking a choice does not submit")
+
+	# Direct 3D board click verification on desktop (touch already taps projected 3D board coordinates).
+	var wrong_idx := posmod(int(acad_prob["correct_index"]) + 1, 4)
+	if not use_touch:
+		await _click_screen(wall_board.choice_screen_center(wrong_idx))
+	else:
+		await select_wb_choice(wrong_idx, use_touch)
+	check(game.whiteboard_panel.selected_choice == wrong_idx and not game.whiteboard_panel.check_button.disabled,
+		"Picking a choice directly on the 3D whiteboard enables Check")
+	await submit_wb(use_touch)
+	var wrong_btn: Button = game.whiteboard_panel.choices_box.get_child(wrong_idx)
 	check(game.session.skills.get_xp("academics") == 0 and game.whiteboard_panel.feedback_label.text.contains("Hint:"),
 		"Wrong answer shows hint and awards 0 XP")
+	check(wrong_btn.disabled and wrong_btn.text.contains("✗") and game.whiteboard_panel.selected_choice == -1 and game.whiteboard_panel.check_button.disabled,
+		"Wrong answer marks and disables that choice and resets selection for retry")
+	await select_wb_choice(wrong_idx, use_touch)
+	check(game.whiteboard_panel.selected_choice == -1,
+		"Eliminated wrong choice cannot be re-selected")
 
-	# Correct answer -> +5 academics XP at 0 energy, live 3D wall prop updates.
+	# Correct answer -> +5 academics XP at 0 energy, choices locked, primary action promoted to Next.
+	var correct_idx := int(acad_prob["correct_index"])
 	await solve_active_whiteboard(use_touch, "academics")
 	check(game.session.skills.get_xp("academics") == 5 and game.session.energy == 100 and game.whiteboard_panel.feedback_label.text.contains("+5 Academics XP"),
 		"Correct Academics answer awards +5 academics XP at 0 energy cost")
-	var wall_board: Node3D = campus.world.get_node("WhiteboardProp")
-	check(wall_board.status_label.text.contains("Daily Academics board solved"),
-		"3D WhiteboardProp updates live on classroom wall after solving")
+	var all_locked := true
+	for i in range(4):
+		if not game.whiteboard_panel.choices_box.get_child(i).disabled:
+			all_locked = false
+	check(game.whiteboard_panel.answered_correct and all_locked and game.whiteboard_panel.choices_box.get_child(correct_idx).text.contains("✓"),
+		"Correct answer locks all choices and highlights the right answer with ✓")
+	check(game.whiteboard_panel.check_button.text == "Next" and not game.whiteboard_panel.check_button.disabled and not game.whiteboard_panel.next_button.visible,
+		"Correct answer promotes primary button and E/Enter to Next")
+	check(wall_board.is_ambient_solved(),
+		"3D WhiteboardProp tracks daily solved status live")
 
-	# Next problem -> Practice Mode (0 extra XP).
-	await next_wb_problem(use_touch)
+	# Advance via promoted primary action (E on desktop / primary Next button on touch) -> Practice Mode (0 extra XP).
+	await submit_wb(use_touch)
+	check(not game.whiteboard_panel.answered_correct and game.whiteboard_panel.selected_choice == -1 and game.whiteboard_panel.check_button.text == "Check" and game.whiteboard_panel.check_button.disabled and game.whiteboard_panel.next_button.visible,
+		"Promoted Next action advances cleanly and unlocks choices with no pre-selection")
 	await solve_active_whiteboard(use_touch, "academics")
-	check(game.session.skills.get_xp("academics") == 5 and game.whiteboard_panel.feedback_label.text.contains("Practice mode"),
-		"Second solve on same course/day runs in Practice Mode with 0 extra XP")
+	check(game.session.skills.get_xp("academics") == 5 and game.whiteboard_panel.feedback_label.text.contains("Practice"),
+		"Second solve on same course/day runs in Practice mode with 0 extra XP")
 
-	# Switch to Math tab -> +5 math XP.
+	# Switch to Math pill -> +5 math XP.
 	await switch_wb_course(1, use_touch)
 	check(game.whiteboard_panel.active_course == "math", "Switched Classroom 101 whiteboard to Math")
 	await solve_active_whiteboard(use_touch, "math")
 	check(game.session.skills.get_xp("math") == 5, "Math board problem awards +5 math XP")
 
-	# Switch to GED tab -> +5 academics XP.
+	# Switch to GED pill -> +5 academics XP.
 	await switch_wb_course(2, use_touch)
 	check(game.whiteboard_panel.active_course == "ged", "Switched Classroom 101 whiteboard to GED")
 	await solve_active_whiteboard(use_touch, "ged")
@@ -129,6 +186,8 @@ func test_whiteboards(use_touch: bool) -> void:
 	await close_wb(use_touch)
 	check(not game.whiteboard_panel.visible and not controls.whiteboard_active and not player.movement_locked,
 		"Closing whiteboard unlocks exploration cleanly")
+	check(player.camera.current and not wall_board.board_camera.current and not wall_board.surface.focused and campus.hud.get_node("Presentation").visible and player.model.visible,
+		"Closing whiteboard restores player camera, ambient 3D board, HUD chrome, and student model")
 
 	# Return to campus.
 	await approach(Vector3(0, .1, 6.0))
@@ -140,8 +199,9 @@ func test_whiteboards(use_touch: bool) -> void:
 	check(game.session.location == "programming_lab", "Entered Programming Lab (N302)")
 	await approach(Vector3(3.4, .1, -7.0))
 	await act(use_touch)
+	await frames(3)
 	check(game.whiteboard_panel.visible and not game.whiteboard_panel.course_tabs.visible,
-		"Programming Lab whiteboard opens cleanly without multi-course tabs")
+		"Programming Lab whiteboard opens cleanly without multi-course pills")
 	await solve_active_whiteboard(use_touch, "programming")
 	check(game.session.skills.get_xp("programming") == 5, "Programming Lab whiteboard awards +5 programming XP")
 	await close_wb(use_touch)
@@ -154,6 +214,7 @@ func test_whiteboards(use_touch: bool) -> void:
 	check(game.session.location == "electronics_lab", "Entered Electronics Lab (N305)")
 	await approach(Vector3(3.4, .1, -7.0))
 	await act(use_touch)
+	await frames(3)
 	await solve_active_whiteboard(use_touch, "electronics")
 	check(game.session.skills.get_xp("electronics") == 5, "Electronics Lab whiteboard awards +5 electronics XP")
 	await close_wb(use_touch)
@@ -166,6 +227,7 @@ func test_whiteboards(use_touch: bool) -> void:
 	check(game.session.location == "chemistry_lab", "Entered Chemistry Lab (N401)")
 	await approach(Vector3(3.4, .1, -7.0))
 	await act(use_touch)
+	await frames(3)
 	await solve_active_whiteboard(use_touch, "chemistry")
 	check(game.session.skills.get_xp("science") == 5, "Chemistry Lab whiteboard awards +5 science XP")
 	await close_wb(use_touch)
@@ -178,6 +240,7 @@ func test_whiteboards(use_touch: bool) -> void:
 	check(game.session.location == "physics_lab", "Entered Physics Lab (W312)")
 	await approach(Vector3(3.4, .1, -7.0))
 	await act(use_touch)
+	await frames(3)
 	await solve_active_whiteboard(use_touch, "physics")
 	check(game.session.skills.get_xp("science") == 10, "Physics Lab whiteboard awards +5 science XP")
 	await close_wb(use_touch)
@@ -207,6 +270,7 @@ func test_whiteboards(use_touch: bool) -> void:
 	await act(use_touch)
 	await approach(Vector3(3.4, .1, -7.0))
 	await act(use_touch)
+	await frames(3)
 	check(game.whiteboard_panel.active_course == "math",
 		"Day 2 (Tuesday) Classroom 101 whiteboard defaults to Math")
 	await next_wb_problem(use_touch)

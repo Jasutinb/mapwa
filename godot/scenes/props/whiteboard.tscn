@@ -1,6 +1,7 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/classroom_whiteboard.gd" id="1_board"]
+[ext_resource type="PackedScene" path="res://scenes/whiteboard_surface.tscn" id="2_surface"]
 
 [sub_resource type="StandardMaterial3D" id="BoardSurfaceMat"]
 albedo_color = Color(0.95, 0.96, 0.97, 1)
@@ -33,7 +34,10 @@ roughness = 0.85
 
 [sub_resource type="BoxMesh" id="SurfaceMesh"]
 material = SubResource("BoardSurfaceMat")
-size = Vector3(7.4, 2.8, 0.08)
+size = Vector3(7.4, 3.0, 0.08)
+
+[sub_resource type="QuadMesh" id="DisplayQuadMesh"]
+size = Vector2(7.4, 3.0)
 
 [sub_resource type="BoxMesh" id="HFrameMesh"]
 material = SubResource("FrameMat")
@@ -41,7 +45,7 @@ size = Vector3(7.6, 0.12, 0.12)
 
 [sub_resource type="BoxMesh" id="VFrameMesh"]
 material = SubResource("FrameMat")
-size = Vector3(0.12, 2.92, 0.12)
+size = Vector3(0.12, 3.12, 0.12)
 
 [sub_resource type="BoxMesh" id="TrayMesh"]
 material = SubResource("FrameMat")
@@ -71,68 +75,61 @@ size = Vector3(0.32, 0.09, 0.12)
 script = ExtResource("1_board")
 
 [node name="Surface" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0)
 mesh = SubResource("SurfaceMesh")
 
+[node name="BoardDisplay" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0.045)
+mesh = SubResource("DisplayQuadMesh")
+
+[node name="BoardViewport" type="SubViewport" parent="."]
+disable_3d = true
+gui_disable_input = true
+size = Vector2i(1280, 520)
+render_target_update_mode = 1
+
+[node name="WhiteboardSurface" parent="BoardViewport" instance=ExtResource("2_surface")]
+
+[node name="BoardCamera" type="Camera3D" parent="."]
+position = Vector3(0, 0.08, 4.15)
+fov = 60.0
+
 [node name="TopFrame" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.44, 0.01)
+position = Vector3(0, 1.66, 0.01)
 mesh = SubResource("HFrameMesh")
 
 [node name="BottomFrame" type="MeshInstance3D" parent="."]
-position = Vector3(0, -1.44, 0.01)
+position = Vector3(0, -1.42, 0.01)
 mesh = SubResource("HFrameMesh")
 
 [node name="LeftFrame" type="MeshInstance3D" parent="."]
-position = Vector3(-3.74, 0, 0.01)
+position = Vector3(-3.74, 0.12, 0.01)
 mesh = SubResource("VFrameMesh")
 
 [node name="RightFrame" type="MeshInstance3D" parent="."]
-position = Vector3(3.74, 0, 0.01)
+position = Vector3(3.74, 0.12, 0.01)
 mesh = SubResource("VFrameMesh")
 
 [node name="MarkerTray" type="MeshInstance3D" parent="."]
-position = Vector3(0, -1.5, 0.12)
+position = Vector3(0, -1.48, 0.12)
 mesh = SubResource("TrayMesh")
 
 [node name="BlueMarker" type="MeshInstance3D" parent="."]
-position = Vector3(-1.4, -1.44, 0.15)
+position = Vector3(-1.4, -1.42, 0.15)
 mesh = SubResource("MarkerMeshBlue")
 
 [node name="RedMarker" type="MeshInstance3D" parent="."]
-position = Vector3(-0.95, -1.44, 0.15)
+position = Vector3(-0.95, -1.42, 0.15)
 mesh = SubResource("MarkerMeshRed")
 
 [node name="GreenMarker" type="MeshInstance3D" parent="."]
-position = Vector3(-0.5, -1.44, 0.15)
+position = Vector3(-0.5, -1.42, 0.15)
 mesh = SubResource("MarkerMeshGreen")
 
 [node name="BlackMarker" type="MeshInstance3D" parent="."]
-position = Vector3(-0.05, -1.44, 0.15)
+position = Vector3(-0.05, -1.42, 0.15)
 mesh = SubResource("MarkerMeshBlack")
 
 [node name="Eraser" type="MeshInstance3D" parent="."]
-position = Vector3(0.85, -1.41, 0.15)
+position = Vector3(0.85, -1.39, 0.15)
 mesh = SubResource("EraserMesh")
-
-[node name="BoardHeading" type="Label3D" parent="."]
-position = Vector3(0, 0.72, 0.07)
-text = "CLASS WHITEBOARD"
-font_size = 34
-pixel_size = 0.0085
-outline_size = 0
-modulate = Color(0.1, 0.22, 0.42, 1)
-
-[node name="BoardPrompt" type="Label3D" parent="."]
-position = Vector3(0, 0.05, 0.07)
-text = "Walk to the whiteboard to solve a quick problem."
-font_size = 26
-pixel_size = 0.0085
-outline_size = 0
-modulate = Color(0.14, 0.16, 0.2, 1)
-
-[node name="BoardStatus" type="Label3D" parent="."]
-position = Vector3(0, -0.62, 0.07)
-text = "Daily bonus: +5 XP"
-font_size = 24
-pixel_size = 0.0085
-outline_size = 0
-modulate = Color(0.11, 0.25, 0.45, 1)
