@@ -1,8 +1,8 @@
 # Pygame to Godot migration status
 
-Updated: 2026-12-18 after grouping Mapúa BS Computer Engineering classrooms by
-nature across real Intramuros buildings, adding Chemistry Lab (N401) and Physics
-Lab (W312), and implementing interactive quick-problem whiteboards for every class.
+Updated: 2026-12-21 after moving interactive classroom whiteboard questions and
+choices directly onto the 3D wall whiteboard surface (`SubViewport` + focus
+camera), refining the answering/retry/review flow, and tightening whiteboard copy.
 Godot is Mapwa's sole active app. The Pygame reference paths below remain as
 historical git references (prior to removal) for mechanics still planned for
 porting; this checklist does not assume every old mechanic must survive
@@ -58,11 +58,15 @@ unchanged in the 3D exploration direction.
     mechanics/optics lab), Cafeteria (South Building ₱50 meal restoring +40 energy &
     +5 finance XP), and Library (South Building quiet study, assignment drop-box,
     and Alex's lost calculator).
-  - Interactive class whiteboards (`props/whiteboard.tscn` + `whiteboard_panel.tscn`)
+  - Interactive 3D class whiteboards (`props/whiteboard.tscn`,
+    `whiteboard_surface.tscn`, and slim `whiteboard_panel.tscn` dock/pills)
     in all 5 classrooms covering 7 Mapúa BSCpE courses (`Academics`, `Math`, `GED`,
     `Chemistry`, `Physics`, `Programming`, `Electronics`; 28 quick board problems)
-    with full desktop/touch modal parity, live 3D wall updates, problem hints, daily
-    +5 skill XP bonuses (0 energy), and Practice Mode.
+    rendered directly on the physical 3D board surface (ambient live question in
+    room view; focused `BoardCamera` with raycast mouse/touch clicks and keyboard
+    parity; no pre-selection, disabled red `✗` retry hints, locked green `✓`
+    review with promoted `Next`, daily +5 skill XP bonuses at 0 energy, and
+    Practice mode).
   - Weekly Mon–Sun Mapúa BSCpE class schedule across the 5 classrooms (Discipline
     course removed), 3 multi-day assignments with early-submission bonus and
     overnight overdue penalties, and 2 scheduled exams (Classroom 101 Midterm &
@@ -153,7 +157,8 @@ Any intentionally dropped Pygame mechanics should be recorded explicitly.
 
 The initial audit inspected source, scenes, tests, documentation, and the Python
 delivery workflow. The subsequent day implementation and its verification are
-recorded in [first-day notes](first-day.md). On 2026-12-18, `./run-godot.ps1 -Check`
-passed 1,243 checks across 50 process-isolated suites and
-`./godot/tests/launcher_test.ps1` passed all 10 process-boundary checks. Browser
-export and physical-phone validation remain separate outstanding work.
+recorded in [first-day notes](first-day.md). On 2026-12-21, `./run-godot.ps1 -Check`
+passed 1,281 checks across 50 process-isolated suites, `./run-godot.ps1 -ExportWeb`
+built `godot/build/mapwa-web.zip` cleanly, and `./godot/tests/launcher_test.ps1`
+previously passed all 10 process-boundary checks. Browser export and
+physical-phone validation remain separate outstanding work.
