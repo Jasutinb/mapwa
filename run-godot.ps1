@@ -2,6 +2,7 @@ param(
     [switch]$Editor,
     [switch]$Check,
     [switch]$ExportWeb,
+    [switch]$TestWeb,
     [string]$ExportDir,
     [string]$GodotPath,
     [int]$Jobs = 0
@@ -58,6 +59,34 @@ function Test-SuiteResult([string]$TestScript, $Result) {
 }
 
 $projectPath = Join-Path $PSScriptRoot 'godot'
+if ($TestWeb) {
+    $webDir = if ($ExportDir) { [IO.Path]::GetFullPath($ExportDir) } else { Join-Path $projectPath 'build/web' }
+    $webIndex = Join-Path $webDir 'index.html'
+    if (-not (Test-Path -LiteralPath $webIndex)) {
+        Write-Error "Missing Web export at $webIndex. Run ./run-godot.ps1 -ExportWeb first."
+        exit 1
+    }
+    $webTestsDir = Join-Path $projectPath 'tests/web'
+    if (-not (Test-Path -LiteralPath (Join-Path $webTestsDir 'node_modules/@playwright/test'))) {
+        Write-Error "Playwright dependencies are not installed in $webTestsDir. Run 'npm ci' and 'npx playwright install chromium' in godot/tests/web."
+        exit 1
+    }
+    $previousWebDir = $env:MAPWA_WEB_DIR
+    $env:MAPWA_WEB_DIR = $webDir
+    Push-Location $webTestsDir
+    try {
+        & npx playwright test
+        $webExitCode = $LASTEXITCODE
+    } finally {
+        Pop-Location
+        if ($null -eq $previousWebDir) {
+            Remove-Item Env:MAPWA_WEB_DIR -ErrorAction SilentlyContinue
+        } else {
+            $env:MAPWA_WEB_DIR = $previousWebDir
+        }
+    }
+    exit $webExitCode
+}
 if (-not $GodotPath) {
     $portableFilter = if ($IsLinux -or $IsMacOS) { 'Godot_v4*_linux*' } else { 'Godot_v4*_console.exe' }
     $portable = Get-ChildItem -Path (Join-Path $PSScriptRoot '.tools/godot') -Filter $portableFilter -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.zip' } | Select-Object -First 1

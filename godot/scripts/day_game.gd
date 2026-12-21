@@ -20,6 +20,7 @@ const WhiteboardPanel = preload("res://scenes/whiteboard_panel.tscn")
 const CampusAdmission = preload("res://scripts/campus_admission.gd")
 const HomeEquipment = preload("res://scenes/home_equipment.tscn")
 const PauseMenu = preload("res://scenes/pause_menu.tscn")
+const WebVerifyBridge = preload("res://scripts/web_verify_bridge.gd")
 
 const ROOM_RETURN_MARKERS := {
 	"classroom": "ClassroomReturn",
@@ -55,9 +56,14 @@ var returning_from_room := ""
 var pending_confirmation := ""
 var active_whiteboard_course := ""
 var _hidden_whiteboard_nodes: Array[Node3D] = []
+var _web_verify: Node
 
 func _ready() -> void:
+	_web_verify = WebVerifyBridge.new()
+	add_child(_web_verify)
+	_web_verify.configure_from_url(self)
 	session.location = starting_location
+	_web_verify.apply_initial_session(session)
 	if session.is_campus_room(session.location) and not session.can_enter_campus():
 		session.location = "campus"
 	_enter_location()
@@ -146,6 +152,8 @@ func _enter_location() -> void:
 	pause_menu.close_requested.connect(_close_pause)
 	level.controls.input_mode_changed.connect(pause_menu.show_input_mode)
 	level.hud.show_input_mode(level.controls.touch_visible)
+	if is_instance_valid(_web_verify):
+		_web_verify.apply_initial_spawn(level)
 	_refresh_hud()
 	transitioning = false
 
