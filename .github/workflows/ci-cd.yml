@@ -122,10 +122,60 @@ jobs:
           path: godot/build/mapwa-web.zip
           if-no-files-found: error
 
+  test-web:
+    name: WebGL E2E browser checks (desktop + mobile)
+    runs-on: ubuntu-latest
+    needs: export-web
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Download Web archive
+        uses: actions/download-artifact@v8
+        with:
+          name: mapwa-web
+          path: ${{ runner.temp }}/web-artifact
+
+      - name: Unpack Web export
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf godot/build/web
+          mkdir -p godot/build/web
+          unzip -q "${RUNNER_TEMP}/web-artifact/mapwa-web.zip" -d godot/build/web
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: godot/tests/web/package-lock.json
+
+      - name: Install Playwright dependencies and Chromium
+        working-directory: godot/tests/web
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright WebGL E2E suite
+        shell: pwsh
+        run: ./run-godot.ps1 -TestWeb
+
+      - name: Upload WebGL verification screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapwa-web-verify-screenshots
+          path: godot/build/web-verify-*.png
+          if-no-files-found: ignore
+
   deploy-dev-pages:
     name: Deploy dev preview to GitHub Pages
     runs-on: ubuntu-latest
-    needs: export-web
+    needs: [export-web, test-web]
     if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/feature/')
     permissions:
       contents: write
@@ -209,7 +259,7 @@ jobs:
   deploy-itch:
     name: Deploy to itch.io (${{ github.ref == 'refs/heads/staging' && 'staging' || 'prod' }})
     runs-on: ubuntu-latest
-    needs: export-web
+    needs: [export-web, test-web]
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/master')
     concurrency:
       group: itch-deploy-${{ github.ref_name }}
