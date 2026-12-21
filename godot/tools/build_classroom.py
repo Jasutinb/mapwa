@@ -43,17 +43,13 @@ def build():
         for index, z in enumerate([-5, 0, 5]):
             scene.box(f"Window{side}_{index}", (side*8.85, 3, z), (.08, 2.2, 2.8), blue, solid=False)
     room_trim(scene, cream, trim, light)
-    scene.box("Blackboard", (0, 2.6, -9.8), (7, 2.8, .08), green, solid=False)
-    scene.box("ChalkTray", (0, 1.12, -9.62), (7.2, .1, .22), trim, solid=False)
-    for name, text, y in [
-        ("BoardHeading", "BUILD SOMETHING THAT FLIES", 3.1),
-        ("BoardNotes", "Fold. Try. Adjust. Try again.", 2.3),
-    ]:
-        scene.node(name, "Label3D", properties=(
-            f'position = Vector3(0, {y}, -9.65)\ntext = "{text}"\n'
-            'font_size = 32\npixel_size = 0.009\noutline_size = 0\n'
-            'modulate = Color(0.97, 0.93, 0.79, 1)'
-        ))
+    scene.node("WhiteboardProp", instance="whiteboard_prop", properties=(
+        'position = Vector3(0, 2.6, -9.8)\n'
+        'default_heading = "CLASSROOM 101  ·  LECTURE (ACADEMICS / MATH / GED)"\n'
+        'default_prompt = "Solve quick Academics, Math, or GED board problems."\n'
+        'default_status = "Daily bonus: +5 XP per course"'
+    ))
+    action(scene, "Whiteboard", (3.4, .1, -7.6), "whiteboard", "Whiteboard")
     # Central and outside aisles stay clear; each furniture piece has real collision.
     for side in [-1, 1]:
         for index, z in enumerate([-1.5, 2, 5.5]):
@@ -93,6 +89,7 @@ def build():
 [ext_resource type="PackedScene" path="res://scenes/campus_student.tscn" id="staff_model"]
 [ext_resource type="Script" path="res://scripts/day_staff.gd" id="staff"]
 [ext_resource type="PackedScene" path="res://scenes/props/paper_airplane.tscn" id="airplane"]
+[ext_resource type="PackedScene" path="res://scenes/props/whiteboard.tscn" id="whiteboard_prop"]
 '''
     content = "[gd_scene format=3]\n\n" + external + "\n"
     content += "\n".join(scene.resources) + "\n" + "\n".join(scene.nodes)

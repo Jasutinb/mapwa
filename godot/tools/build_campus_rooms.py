@@ -12,6 +12,7 @@ EXTERNAL = '''[ext_resource type="Script" path="res://scripts/exploration_world.
 [ext_resource type="PackedScene" path="res://scenes/campus_student.tscn" id="staff_model"]
 [ext_resource type="Script" path="res://scripts/day_staff.gd" id="staff"]
 '''
+WHITEBOARD_EXTERNAL = '[ext_resource type="PackedScene" path="res://scenes/props/whiteboard.tscn" id="whiteboard_prop"]\n'
 
 
 def create_room_shell(root_name, observation, wall_color, floor_color, exit_label):
@@ -53,6 +54,16 @@ def create_room_shell(root_name, observation, wall_color, floor_color, exit_labe
     return scene
 
 
+def add_interactive_whiteboard(scene, heading, prompt, action_label):
+    scene.node("WhiteboardProp", instance="whiteboard_prop", properties=(
+        'position = Vector3(0, 2.6, -9.8)\n'
+        f'default_heading = "{heading}"\n'
+        f'default_prompt = "{prompt}"\n'
+        'default_status = "Daily bonus: +5 XP"'
+    ))
+    action(scene, "Whiteboard", (3.4, .1, -7.6), "whiteboard", action_label)
+
+
 def add_wall_board(scene, heading, notes, board_mat):
     scene.box("WallBoard", (0, 2.6, -9.8), (7.4, 2.8, .08), board_mat, solid=False)
     for name, text, y in [
@@ -79,8 +90,9 @@ def add_staff_station(scene, npc_name, display_name, desk_mat, glasses_mat):
     scene.box("InstructorCup", (.95, 1.08, -7.55), (.18, .2, .18), glasses_mat, solid=False)
 
 
-def write_scene(scene, filename):
-    content = "[gd_scene format=3]\n\n" + EXTERNAL + "\n"
+def write_scene(scene, filename, include_whiteboard=True):
+    ext = EXTERNAL + (WHITEBOARD_EXTERNAL if include_whiteboard else "")
+    content = "[gd_scene format=3]\n\n" + ext + "\n"
     content += "\n".join(scene.resources) + "\n" + "\n".join(scene.nodes)
     (SCENES / filename).write_text(content, encoding="utf-8")
 
@@ -99,7 +111,12 @@ def build_programming_lab():
     screen = material(scene, "0.24, 0.56, 0.78")
     chair_mat = material(scene, "0.18, 0.37, 0.51")
     board = material(scene, "0.12, 0.20, 0.32")
-    add_wall_board(scene, "PROGRAMMING LAB", "Code · Test · Debug", board)
+    add_interactive_whiteboard(
+        scene,
+        "PROGRAMMING LAB (N302)",
+        "Code · Test · Debug — solve a quick Programming problem.",
+        "Whiteboard",
+    )
     # Benches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
     for side in [-1, 1]:
         for index, z in enumerate([-1.2, 2.0, 5.0]):
@@ -137,7 +154,12 @@ def build_electronics_lab():
     wire_red = material(scene, "0.68, 0.22, 0.20")
     meter = material(scene, "0.78, 0.62, 0.18")
     board = material(scene, "0.14, 0.31, 0.24")
-    add_wall_board(scene, "ELECTRONICS LAB", "Measure · Wire · Verify", board)
+    add_interactive_whiteboard(
+        scene,
+        "ELECTRONICS LAB (N305)",
+        "Measure · Wire · Verify — solve a quick Electronics problem.",
+        "Whiteboard",
+    )
     # Workbenches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
     for side in [-1, 1]:
         for index, z in enumerate([-1.2, 2.0, 5.0]):
@@ -210,12 +232,93 @@ def build_library():
     scene.box("CalculatorBody", (0, .83, 0), (.26, .06, .38), calc_body, parent="AlexCalculator", solid=False)
     scene.box("CalculatorScreen", (0, .865, -.10), (.20, .015, .10), calc_lcd, parent="AlexCalculator", solid=False)
     scene.box("CalculatorKeys", (0, .865, .06), (.20, .015, .16), paper, parent="AlexCalculator", solid=False)
-    write_scene(scene, "library_world.tscn")
+    write_scene(scene, "library_world.tscn", include_whiteboard=False)
+
+
+def build_chemistry_lab():
+    scene = create_room_shell(
+        "ChemistryLabWorld",
+        "Chemistry Lab (N401)  /  Run titrations at the wet bench, join Chemistry lab, or solve the whiteboard.",
+        "0.87, 0.90, 0.89",
+        "0.60, 0.65, 0.64",
+        "RETURN TO CAMPUS",
+    )
+    bench_top = material(scene, "0.20, 0.24, 0.27")
+    metal = material(scene, "0.42, 0.46, 0.50")
+    glass_blue = material(scene, "0.28, 0.62, 0.78")
+    glass_amber = material(scene, "0.78, 0.54, 0.18")
+    glass_green = material(scene, "0.24, 0.66, 0.42")
+    rack_wood = material(scene, "0.48, 0.34, 0.20")
+    goggles = material(scene, "0.14, 0.44, 0.48")
+    add_interactive_whiteboard(
+        scene,
+        "CHEMISTRY LAB (N401)",
+        "Measure · Titrate · Balance — solve a quick Chemistry problem.",
+        "Whiteboard",
+    )
+    # Wet lab benches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
+    for side in [-1, 1]:
+        for index, z in enumerate([-1.2, 2.0, 5.0]):
+            x = side * 4.8
+            prefix = f"ChemBench{side}_{index}"
+            scene.box(prefix, (x, .82, z), (3.2, .16, 1.3), bench_top)
+            for leg in [-1, 1]:
+                scene.box(f"{prefix}Leg{leg}", (x + leg * 1.3, .37, z), (.15, .74, .85), metal)
+                scene.box(f"{prefix}Stool{leg}", (x + leg * 0.75, .32, z + 1.0), (.52, .64, .52), metal)
+            scene.box(f"{prefix}FlaskA", (x - .85, 1.08, z - .15), (.24, .36, .24), glass_blue, solid=False)
+            scene.box(f"{prefix}FlaskB", (x - .35, 1.04, z + .10), (.20, .28, .20), glass_amber, solid=False)
+            scene.box(f"{prefix}Beaker", (x + .25, 1.02, z - .05), (.26, .24, .26), glass_green, solid=False)
+            scene.box(f"{prefix}Rack", (x + .95, 1.00, z - .15), (.62, .20, .20), rack_wood, solid=False)
+    add_staff_station(scene, "LabInstructor", "Chemistry Instructor / scheduled lab", bench_top, goggles)
+    scene.box("InstructorFlask", (0.9, 1.12, -7.6), (.26, .38, .26), glass_blue, solid=False)
+    action(scene, "ChemBench", (-2.2, .1, -1.0), "lab_chemistry", "Wet bench / titration practice (15 energy)")
+    write_scene(scene, "chemistry_lab_world.tscn")
+
+
+def build_physics_lab():
+    scene = create_room_shell(
+        "PhysicsLabWorld",
+        "Physics Lab (W312)  /  Test mechanics and optics on the apparatus bench, attend lab, or solve the whiteboard.",
+        "0.89, 0.87, 0.82",
+        "0.63, 0.60, 0.54",
+        "RETURN TO CAMPUS",
+    )
+    bench_top = material(scene, "0.44, 0.34, 0.24")
+    metal = material(scene, "0.26, 0.29, 0.33")
+    track = material(scene, "0.62, 0.66, 0.70")
+    cart = material(scene, "0.72, 0.24, 0.20")
+    lens = material(scene, "0.26, 0.58, 0.74")
+    amber = material(scene, "0.62, 0.42, 0.14")
+    add_interactive_whiteboard(
+        scene,
+        "PHYSICS LAB (W312)",
+        "Observe · Measure · Model — solve a quick Physics problem.",
+        "Whiteboard",
+    )
+    # Apparatus benches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
+    for side in [-1, 1]:
+        for index, z in enumerate([-1.2, 2.0, 5.0]):
+            x = side * 4.8
+            prefix = f"PhysBench{side}_{index}"
+            scene.box(prefix, (x, .82, z), (3.2, .16, 1.3), bench_top)
+            for leg in [-1, 1]:
+                scene.box(f"{prefix}Leg{leg}", (x + leg * 1.3, .37, z), (.15, .74, .85), metal)
+                scene.box(f"{prefix}Stool{leg}", (x + leg * 0.75, .32, z + 1.0), (.52, .64, .52), metal)
+            scene.box(f"{prefix}Track", (x - .2, .94, z - .15), (2.1, .08, .28), track, solid=False)
+            scene.box(f"{prefix}Cart", (x - .65, 1.05, z - .15), (.38, .14, .22), cart, solid=False)
+            scene.box(f"{prefix}OpticStand", (x + .95, 1.15, z + .12), (.16, .50, .16), metal, solid=False)
+            scene.box(f"{prefix}Lens", (x + .95, 1.30, z + .12), (.06, .28, .28), lens, solid=False)
+    add_staff_station(scene, "LabInstructor", "Physics Instructor / scheduled lab", bench_top, amber)
+    scene.box("InstructorPendulum", (0.9, 1.24, -7.6), (.14, .58, .14), metal, solid=False)
+    action(scene, "PhysicsBench", (-2.2, .1, -1.0), "lab_physics", "Apparatus bench / physics trials (15 energy)")
+    write_scene(scene, "physics_lab_world.tscn")
 
 
 def build():
     build_programming_lab()
     build_electronics_lab()
+    build_chemistry_lab()
+    build_physics_lab()
     build_library()
 
 

@@ -1,0 +1,135 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/classroom_whiteboard.gd" id="1_board"]
+[ext_resource type="PackedScene" path="res://scenes/whiteboard_surface.tscn" id="2_surface"]
+
+[sub_resource type="StandardMaterial3D" id="BoardSurfaceMat"]
+albedo_color = Color(0.95, 0.96, 0.97, 1)
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="FrameMat"]
+albedo_color = Color(0.56, 0.60, 0.64, 1)
+metallic = 0.45
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="BlueMarkerMat"]
+albedo_color = Color(0.14, 0.36, 0.72, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="RedMarkerMat"]
+albedo_color = Color(0.76, 0.18, 0.20, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="GreenMarkerMat"]
+albedo_color = Color(0.14, 0.54, 0.28, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="BlackMarkerMat"]
+albedo_color = Color(0.15, 0.17, 0.20, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="EraserMat"]
+albedo_color = Color(0.24, 0.28, 0.34, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="SurfaceMesh"]
+material = SubResource("BoardSurfaceMat")
+size = Vector3(7.4, 3.0, 0.08)
+
+[sub_resource type="QuadMesh" id="DisplayQuadMesh"]
+size = Vector2(7.4, 3.0)
+
+[sub_resource type="BoxMesh" id="HFrameMesh"]
+material = SubResource("FrameMat")
+size = Vector3(7.6, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="VFrameMesh"]
+material = SubResource("FrameMat")
+size = Vector3(0.12, 3.12, 0.12)
+
+[sub_resource type="BoxMesh" id="TrayMesh"]
+material = SubResource("FrameMat")
+size = Vector3(7.5, 0.08, 0.22)
+
+[sub_resource type="BoxMesh" id="MarkerMeshBlue"]
+material = SubResource("BlueMarkerMat")
+size = Vector3(0.28, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="MarkerMeshRed"]
+material = SubResource("RedMarkerMat")
+size = Vector3(0.28, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="MarkerMeshGreen"]
+material = SubResource("GreenMarkerMat")
+size = Vector3(0.28, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="MarkerMeshBlack"]
+material = SubResource("BlackMarkerMat")
+size = Vector3(0.28, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="EraserMesh"]
+material = SubResource("EraserMat")
+size = Vector3(0.32, 0.09, 0.12)
+
+[node name="WhiteboardProp" type="Node3D"]
+script = ExtResource("1_board")
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("SurfaceMesh")
+
+[node name="BoardDisplay" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0.045)
+mesh = SubResource("DisplayQuadMesh")
+
+[node name="BoardViewport" type="SubViewport" parent="."]
+disable_3d = true
+gui_disable_input = true
+size = Vector2i(1280, 520)
+render_target_update_mode = 1
+
+[node name="WhiteboardSurface" parent="BoardViewport" instance=ExtResource("2_surface")]
+
+[node name="BoardCamera" type="Camera3D" parent="."]
+position = Vector3(0, 0.08, 4.15)
+fov = 60.0
+
+[node name="TopFrame" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.66, 0.01)
+mesh = SubResource("HFrameMesh")
+
+[node name="BottomFrame" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.42, 0.01)
+mesh = SubResource("HFrameMesh")
+
+[node name="LeftFrame" type="MeshInstance3D" parent="."]
+position = Vector3(-3.74, 0.12, 0.01)
+mesh = SubResource("VFrameMesh")
+
+[node name="RightFrame" type="MeshInstance3D" parent="."]
+position = Vector3(3.74, 0.12, 0.01)
+mesh = SubResource("VFrameMesh")
+
+[node name="MarkerTray" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.48, 0.12)
+mesh = SubResource("TrayMesh")
+
+[node name="BlueMarker" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4, -1.42, 0.15)
+mesh = SubResource("MarkerMeshBlue")
+
+[node name="RedMarker" type="MeshInstance3D" parent="."]
+position = Vector3(-0.95, -1.42, 0.15)
+mesh = SubResource("MarkerMeshRed")
+
+[node name="GreenMarker" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5, -1.42, 0.15)
+mesh = SubResource("MarkerMeshGreen")
+
+[node name="BlackMarker" type="MeshInstance3D" parent="."]
+position = Vector3(-0.05, -1.42, 0.15)
+mesh = SubResource("MarkerMeshBlack")
+
+[node name="Eraser" type="MeshInstance3D" parent="."]
+position = Vector3(0.85, -1.39, 0.15)
+mesh = SubResource("EraserMesh")

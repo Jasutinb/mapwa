@@ -93,6 +93,12 @@ exit 0
         Args = @('-ExportWeb', '-ExportDir', $exportProbeDir)
         Code = $successfulImport + "Write-Output 'ERROR: missing export template'; exit 0"
         ExitCode = 1
+    },
+    @{
+        Name = 'Web E2E test runner fails cleanly when Web export is missing'
+        Args = @('-TestWeb', '-ExportDir', $exportProbeDir)
+        Code = $successfulImport + "exit 0"
+        ExitCode = 1
     }
 )
 

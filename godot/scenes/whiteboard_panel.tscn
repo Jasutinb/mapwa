@@ -1,0 +1,178 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/whiteboard_panel.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/fonts/mapwa_theme.tres" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="DockStyle"]
+bg_color = Color(0.14, 0.18, 0.23, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.34, 0.42, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="PrimaryAction"]
+bg_color = Color(0.13, 0.48, 0.27, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 18.0
+content_margin_right = 18.0
+
+[sub_resource type="StyleBoxFlat" id="PrimaryActionDisabled"]
+bg_color = Color(0.32, 0.37, 0.43, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 18.0
+content_margin_right = 18.0
+
+[sub_resource type="StyleBoxFlat" id="SecondaryAction"]
+bg_color = Color(0.24, 0.30, 0.38, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+content_margin_left = 16.0
+content_margin_right = 16.0
+
+[sub_resource type="StyleBoxFlat" id="TabNormal"]
+bg_color = Color(0.84, 0.78, 0.67, 0.92)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="TabHover"]
+bg_color = Color(0.76, 0.70, 0.59, 0.96)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="TabPressed"]
+bg_color = Color(0.11, 0.25, 0.45, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+
+[node name="WhiteboardPanel" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="TopBar" type="CenterContainer" parent="."]
+layout_mode = 1
+anchor_top = 0.03
+anchor_right = 1.0
+anchor_bottom = 0.13
+mouse_filter = 2
+
+[node name="CourseTabs" type="HBoxContainer" parent="TopBar"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TabTemplate" type="Button" parent="TopBar"]
+visible = false
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.16, 0.19, 0.24, 1)
+theme_override_colors/font_hover_color = Color(0.08, 0.14, 0.24, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("TabNormal")
+theme_override_styles/hover = SubResource("TabHover")
+theme_override_styles/pressed = SubResource("TabPressed")
+theme_override_styles/hover_pressed = SubResource("TabPressed")
+toggle_mode = true
+text = "Subject"
+
+[node name="BottomDock" type="CenterContainer" parent="."]
+layout_mode = 1
+anchor_top = 0.87
+anchor_right = 1.0
+anchor_bottom = 0.98
+mouse_filter = 2
+
+[node name="DockCard" type="PanelContainer" parent="BottomDock"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("DockStyle")
+
+[node name="Actions" type="HBoxContainer" parent="BottomDock/DockCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Check" type="Button" parent="BottomDock/DockCard/Actions"]
+custom_minimum_size = Vector2(124, 42)
+layout_mode = 2
+focus_mode = 0
+disabled = true
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.75, 0.80, 0.85, 0.85)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("PrimaryAction")
+theme_override_styles/hover = SubResource("PrimaryAction")
+theme_override_styles/pressed = SubResource("PrimaryAction")
+theme_override_styles/disabled = SubResource("PrimaryActionDisabled")
+text = "Check"
+
+[node name="Next" type="Button" parent="BottomDock/DockCard/Actions"]
+custom_minimum_size = Vector2(96, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("SecondaryAction")
+theme_override_styles/hover = SubResource("SecondaryAction")
+theme_override_styles/pressed = SubResource("SecondaryAction")
+text = "Skip"
+
+[node name="Help" type="Label" parent="BottomDock/DockCard/Actions"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.92, 0.95)
+theme_override_font_sizes/font_size = 15
+text = "1–4 pick · Enter check · N next · Esc close"
+
+[node name="Close" type="Button" parent="BottomDock/DockCard/Actions"]
+custom_minimum_size = Vector2(96, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("SecondaryAction")
+theme_override_styles/hover = SubResource("SecondaryAction")
+theme_override_styles/pressed = SubResource("SecondaryAction")
+text = "Close"

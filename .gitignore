@@ -5,3 +5,6 @@ __pycache__/
 godot/.godot/
 godot/build/*
 !godot/build/.gdignore
+godot/tests/web/node_modules/
+godot/tests/web/test-results/
+godot/tests/web/playwright-report/

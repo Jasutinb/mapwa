@@ -7,6 +7,7 @@ const SkillTracker = preload("res://scripts/skill_tracker.gd")
 const StudentStats = preload("res://scripts/student_stats.gd")
 const AcademicState = preload("res://scripts/academic_state.gd")
 const QuestLog = preload("res://scripts/quest_log.gd")
+const WhiteboardState = preload("res://scripts/whiteboard_state.gd")
 
 const ALLOWANCE := 250
 const BUS_FARE := 20
@@ -20,7 +21,7 @@ const LAB_XP := 15
 const LIBRARY_STUDY_ENERGY := 10
 const LIBRARY_STUDY_XP := 10
 const LIBRARY_DISCIPLINE_XP := 5
-const CAMPUS_ROOMS := ["classroom", "cafeteria", "programming_lab", "electronics_lab", "library"]
+const CAMPUS_ROOMS := ["classroom", "cafeteria", "programming_lab", "electronics_lab", "chemistry_lab", "physics_lab", "library"]
 
 var day := 1
 var location := "home"
@@ -30,6 +31,7 @@ var skills := SkillTracker.new()
 var stats := StudentStats.new()
 var academics := AcademicState.new()
 var quests := QuestLog.new()
+var whiteboard := WhiteboardState.new()
 
 var academic_xp: int:
 	get:
@@ -305,6 +307,98 @@ func practice_electronics_lab() -> String:
 	skills.add("electronics", LAB_XP)
 	return "You wire and verify a sensor breadboard. +%d electronics XP · −%d energy." % [LAB_XP, LAB_ENERGY] + _apply_low_energy_note()
 
+func practice_chemistry_lab() -> String:
+	if location != "chemistry_lab":
+		return "Head to the Chemistry Lab (N401) to use the wet lab benches."
+	if not can_enter_campus():
+		return "Bring your Student ID or today's temporary pass to use the Chemistry Lab."
+	if energy < LAB_ENERGY:
+		return "You're too tired for chemistry lab work. Eat at the Cafeteria or sleep at home."
+	energy -= LAB_ENERGY
+	skills.add("science", LAB_XP)
+	return "You complete a titration and log reagent measurements. +%d science XP · −%d energy." % [LAB_XP, LAB_ENERGY] + _apply_low_energy_note()
+
+func practice_physics_lab() -> String:
+	if location != "physics_lab":
+		return "Head to the Physics Lab (W312) to use the apparatus benches."
+	if not can_enter_campus():
+		return "Bring your Student ID or today's temporary pass to use the Physics Lab."
+	if energy < LAB_ENERGY:
+		return "You're too tired for physics experiments. Eat at the Cafeteria or sleep at home."
+	energy -= LAB_ENERGY
+	skills.add("science", LAB_XP)
+	return "You measure motion and optics trials on the lab track. +%d science XP · −%d energy." % [LAB_XP, LAB_ENERGY] + _apply_low_energy_note()
+
+func whiteboard_data(course := "") -> Dictionary:
+	if not can_enter_campus() or not whiteboard.has_whiteboard(location):
+		return {}
+	var courses := whiteboard.courses_for_room(location)
+	if courses.is_empty():
+		return {}
+	var weekday := academics.weekday_for_day(day)
+	var active_course := course if course in courses else whiteboard.default_course_for_room(location, weekday)
+	var problem := whiteboard.current_problem(active_course, day)
+	var course_entries: Array[Dictionary] = []
+	for entry_id in courses:
+		course_entries.append({
+			"id": entry_id,
+			"label": whiteboard.course_label(entry_id),
+			"bonus_claimed": whiteboard.is_daily_bonus_claimed(entry_id, day),
+		})
+	var bonus_claimed := whiteboard.is_daily_bonus_claimed(active_course, day)
+	var skill := whiteboard.skill_for_course(active_course)
+	return {
+		"room": location,
+		"room_nature": whiteboard.room_nature(location),
+		"courses": course_entries,
+		"active_course": active_course,
+		"course_label": whiteboard.course_label(active_course),
+		"skill": skill,
+		"problem": problem,
+		"bonus_claimed": bonus_claimed,
+		"daily_xp_reward": WhiteboardState.DAILY_XP_REWARD,
+		"solved_count": whiteboard.solved_count(active_course),
+		"total_count": whiteboard.total_count(active_course),
+	}
+
+func submit_whiteboard_answer(course: String, choice_index: int) -> Dictionary:
+	if not can_enter_campus() or not whiteboard.has_whiteboard(location):
+		return {
+			"ok": false,
+			"correct": false,
+			"xp_reward": 0,
+			"skill": "",
+			"daily_bonus_awarded": false,
+			"message": "Bring your Student ID or pass to use the whiteboard.",
+		}
+	if not (course in whiteboard.courses_for_room(location)):
+		return {
+			"ok": false,
+			"correct": false,
+			"xp_reward": 0,
+			"skill": "",
+			"daily_bonus_awarded": false,
+			"message": "Subject not on this whiteboard.",
+		}
+	var result := whiteboard.submit_answer(course, day, choice_index)
+	var reward := int(result.get("xp_reward", 0))
+	if reward > 0:
+		skills.add(String(result["skill"]), reward)
+	return result
+
+func next_whiteboard_problem(course: String) -> Dictionary:
+	if not can_enter_campus() or not whiteboard.has_whiteboard(location):
+		return {}
+	if not (course in whiteboard.courses_for_room(location)):
+		return {}
+	whiteboard.advance_problem(course, day)
+	return whiteboard_data(course)
+
+func whiteboard_wall_summary(active_course := "") -> Dictionary:
+	if not whiteboard.has_whiteboard(location):
+		return {}
+	return whiteboard.board_summary(location, day, academics.weekday_for_day(day), active_course)
+
 func study_library() -> String:
 	if location != "library":
 		return "Head to the Library for quiet study."
@@ -486,9 +580,13 @@ func objective() -> String:
 	if location == "programming_lab":
 		return "Practice at a workstation, attend scheduled class, check the exam terminal, or return to campus."
 	if location == "electronics_lab":
-		return "Practice at a workbench, attend scheduled class, or return to campus."
+		return "Practice at a workbench, attend scheduled class, solve the whiteboard, or return to campus."
+	if location == "chemistry_lab":
+		return "Run a titration at the wet bench, attend Chemistry lab, solve the whiteboard, or return to campus."
+	if location == "physics_lab":
+		return "Run experiments at the apparatus bench, attend Physics lab, solve the whiteboard, or return to campus."
 	if location == "library":
-		return "Study quietly, submit due assignments, attend scheduled class, or return to campus."
+		return "Study quietly, submit due assignments, or return to campus."
 	if location == "intramuros":
 		return "Explore the plaza and wall walk. Follow the campus signs, or return to the bus stop for home."
 	if location == "campus":

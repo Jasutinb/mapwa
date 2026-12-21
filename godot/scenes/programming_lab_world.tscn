@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interaction_marker.tscn" id="marker"]
 [ext_resource type="PackedScene" path="res://scenes/campus_student.tscn" id="staff_model"]
 [ext_resource type="Script" path="res://scripts/day_staff.gd" id="staff"]
+[ext_resource type="PackedScene" path="res://scenes/props/whiteboard.tscn" id="whiteboard_prop"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.84, 0.87, 0.90, 1)
@@ -117,72 +118,68 @@ albedo_color = Color(0.24, 0.56, 0.78, 1)
 albedo_color = Color(0.12, 0.20, 0.32, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_31"]
-material = SubResource("StandardMaterial3D_30")
-size = Vector3(7.40000, 2.80000, 0.08000)
-
-[sub_resource type="BoxMesh" id="BoxMesh_32"]
 material = SubResource("StandardMaterial3D_26")
 size = Vector3(3.20000, 0.16000, 1.20000)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_33"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_32"]
 size = Vector3(3.20000, 0.16000, 1.20000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_34"]
+[sub_resource type="BoxMesh" id="BoxMesh_33"]
 material = SubResource("StandardMaterial3D_27")
 size = Vector3(0.15000, 0.74000, 0.80000)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_35"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_34"]
 size = Vector3(0.15000, 0.74000, 0.80000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_36"]
+[sub_resource type="BoxMesh" id="BoxMesh_35"]
 material = SubResource("StandardMaterial3D_3")
 size = Vector3(0.65000, 0.84000, 0.65000)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_37"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_36"]
 size = Vector3(0.65000, 0.84000, 0.65000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_38"]
+[sub_resource type="BoxMesh" id="BoxMesh_37"]
 material = SubResource("StandardMaterial3D_27")
 size = Vector3(0.14000, 0.18000, 0.14000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_39"]
+[sub_resource type="BoxMesh" id="BoxMesh_38"]
 material = SubResource("StandardMaterial3D_28")
 size = Vector3(0.78000, 0.48000, 0.08000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_40"]
+[sub_resource type="BoxMesh" id="BoxMesh_39"]
 material = SubResource("StandardMaterial3D_29")
 size = Vector3(0.70000, 0.40000, 0.02000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_41"]
+[sub_resource type="BoxMesh" id="BoxMesh_40"]
 material = SubResource("StandardMaterial3D_28")
 size = Vector3(0.58000, 0.03000, 0.22000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_42"]
+[sub_resource type="BoxMesh" id="BoxMesh_41"]
 material = SubResource("StandardMaterial3D_26")
 size = Vector3(3.50000, 0.20000, 1.00000)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_43"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_42"]
 size = Vector3(3.50000, 0.20000, 1.00000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_44"]
+[sub_resource type="BoxMesh" id="BoxMesh_43"]
 material = SubResource("StandardMaterial3D_26")
 size = Vector3(0.30000, 0.80000, 0.70000)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_45"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_44"]
 size = Vector3(0.30000, 0.80000, 0.70000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_46"]
+[sub_resource type="BoxMesh" id="BoxMesh_45"]
 material = SubResource("StandardMaterial3D_30")
 size = Vector3(0.47000, 0.08000, 0.04000)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_47"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_46"]
 albedo_color = Color(0.97, 0.93, 0.79, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_48"]
-material = SubResource("StandardMaterial3D_47")
+[sub_resource type="BoxMesh" id="BoxMesh_47"]
+material = SubResource("StandardMaterial3D_46")
 size = Vector3(0.55000, 0.03500, 0.40000)
 
-[sub_resource type="BoxMesh" id="BoxMesh_49"]
+[sub_resource type="BoxMesh" id="BoxMesh_48"]
 material = SubResource("StandardMaterial3D_30")
 size = Vector3(0.18000, 0.20000, 0.18000)
 
@@ -571,684 +568,673 @@ display_name = "Return to campus"
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0.1, 6)
 
-[node name="WallBoard" type="Node3D" parent="."]
-position = Vector3(0.00000, 2.60000, -9.80000)
-rotation = Vector3(0, 0, 0)
+[node name="WhiteboardProp" parent="." instance=ExtResource("whiteboard_prop")]
+position = Vector3(0, 2.6, -9.8)
+default_heading = "PROGRAMMING LAB (N302)"
+default_prompt = "Code · Test · Debug — solve a quick Programming problem."
+default_status = "Daily bonus: +5 XP"
 
-[node name="Mesh" type="MeshInstance3D" parent="WallBoard"]
-mesh = SubResource("BoxMesh_31")
-
-[node name="BoardHeading" type="Label3D" parent="."]
-position = Vector3(0, 3.1, -9.65)
-text = "PROGRAMMING LAB"
-font_size = 32
-pixel_size = 0.009
-outline_size = 0
-modulate = Color(0.97, 0.93, 0.79, 1)
-
-[node name="BoardNotes" type="Label3D" parent="."]
-position = Vector3(0, 2.3, -9.65)
-text = "Code · Test · Debug"
-font_size = 32
-pixel_size = 0.009
-outline_size = 0
-modulate = Color(0.97, 0.93, 0.79, 1)
+[node name="Whiteboard" parent="." instance=ExtResource("marker")]
+position = Vector3(3.40000, 0.10000, -7.60000)
+script = ExtResource("action")
+action_id = "whiteboard"
+display_name = "Whiteboard"
 
 [node name="Bench-1_0" type="StaticBody3D" parent="."]
 position = Vector3(-4.80000, 0.82000, -1.20000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0"]
-mesh = SubResource("BoxMesh_32")
+mesh = SubResource("BoxMesh_31")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_0"]
-shape = SubResource("BoxShape3D_33")
+shape = SubResource("BoxShape3D_32")
 
 [node name="Bench-1_0Leg-1" type="StaticBody3D" parent="."]
 position = Vector3(-6.10000, 0.37000, -1.20000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Leg-1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_0Leg-1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench-1_0Leg1" type="StaticBody3D" parent="."]
 position = Vector3(-3.50000, 0.37000, -1.20000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Leg1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_0Leg1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench-1_0Chair-1" type="StaticBody3D" parent="."]
 position = Vector3(-5.58000, 0.42000, -0.25000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Chair-1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_0Chair-1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench-1_0Stand-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 0.98000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Stand-1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench-1_0Monitor-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 1.24000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Monitor-1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench-1_0Screen-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 1.24000, -1.40000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Screen-1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench-1_0Keyboard-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 0.92000, -1.02000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Keyboard-1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench-1_0Chair1" type="StaticBody3D" parent="."]
 position = Vector3(-4.02000, 0.42000, -0.25000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Chair1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_0Chair1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench-1_0Stand1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 0.98000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Stand1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench-1_0Monitor1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 1.24000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Monitor1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench-1_0Screen1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 1.24000, -1.40000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Screen1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench-1_0Keyboard1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 0.92000, -1.02000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_0Keyboard1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench-1_1" type="StaticBody3D" parent="."]
 position = Vector3(-4.80000, 0.82000, 2.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1"]
-mesh = SubResource("BoxMesh_32")
+mesh = SubResource("BoxMesh_31")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_1"]
-shape = SubResource("BoxShape3D_33")
+shape = SubResource("BoxShape3D_32")
 
 [node name="Bench-1_1Leg-1" type="StaticBody3D" parent="."]
 position = Vector3(-6.10000, 0.37000, 2.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Leg-1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_1Leg-1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench-1_1Leg1" type="StaticBody3D" parent="."]
 position = Vector3(-3.50000, 0.37000, 2.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Leg1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_1Leg1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench-1_1Chair-1" type="StaticBody3D" parent="."]
 position = Vector3(-5.58000, 0.42000, 2.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Chair-1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_1Chair-1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench-1_1Stand-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 0.98000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Stand-1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench-1_1Monitor-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 1.24000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Monitor-1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench-1_1Screen-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 1.24000, 1.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Screen-1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench-1_1Keyboard-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 0.92000, 2.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Keyboard-1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench-1_1Chair1" type="StaticBody3D" parent="."]
 position = Vector3(-4.02000, 0.42000, 2.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Chair1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_1Chair1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench-1_1Stand1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 0.98000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Stand1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench-1_1Monitor1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 1.24000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Monitor1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench-1_1Screen1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 1.24000, 1.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Screen1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench-1_1Keyboard1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 0.92000, 2.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_1Keyboard1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench-1_2" type="StaticBody3D" parent="."]
 position = Vector3(-4.80000, 0.82000, 5.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2"]
-mesh = SubResource("BoxMesh_32")
+mesh = SubResource("BoxMesh_31")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_2"]
-shape = SubResource("BoxShape3D_33")
+shape = SubResource("BoxShape3D_32")
 
 [node name="Bench-1_2Leg-1" type="StaticBody3D" parent="."]
 position = Vector3(-6.10000, 0.37000, 5.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Leg-1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_2Leg-1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench-1_2Leg1" type="StaticBody3D" parent="."]
 position = Vector3(-3.50000, 0.37000, 5.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Leg1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_2Leg1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench-1_2Chair-1" type="StaticBody3D" parent="."]
 position = Vector3(-5.58000, 0.42000, 5.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Chair-1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_2Chair-1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench-1_2Stand-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 0.98000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Stand-1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench-1_2Monitor-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 1.24000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Monitor-1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench-1_2Screen-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 1.24000, 4.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Screen-1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench-1_2Keyboard-1" type="Node3D" parent="."]
 position = Vector3(-5.58000, 0.92000, 5.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Keyboard-1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench-1_2Chair1" type="StaticBody3D" parent="."]
 position = Vector3(-4.02000, 0.42000, 5.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Chair1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench-1_2Chair1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench-1_2Stand1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 0.98000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Stand1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench-1_2Monitor1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 1.24000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Monitor1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench-1_2Screen1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 1.24000, 4.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Screen1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench-1_2Keyboard1" type="Node3D" parent="."]
 position = Vector3(-4.02000, 0.92000, 5.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench-1_2Keyboard1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench1_0" type="StaticBody3D" parent="."]
 position = Vector3(4.80000, 0.82000, -1.20000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0"]
-mesh = SubResource("BoxMesh_32")
+mesh = SubResource("BoxMesh_31")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_0"]
-shape = SubResource("BoxShape3D_33")
+shape = SubResource("BoxShape3D_32")
 
 [node name="Bench1_0Leg-1" type="StaticBody3D" parent="."]
 position = Vector3(3.50000, 0.37000, -1.20000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Leg-1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_0Leg-1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench1_0Leg1" type="StaticBody3D" parent="."]
 position = Vector3(6.10000, 0.37000, -1.20000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Leg1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_0Leg1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench1_0Chair-1" type="StaticBody3D" parent="."]
 position = Vector3(4.02000, 0.42000, -0.25000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Chair-1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_0Chair-1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench1_0Stand-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 0.98000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Stand-1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench1_0Monitor-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 1.24000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Monitor-1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench1_0Screen-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 1.24000, -1.40000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Screen-1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench1_0Keyboard-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 0.92000, -1.02000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Keyboard-1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench1_0Chair1" type="StaticBody3D" parent="."]
 position = Vector3(5.58000, 0.42000, -0.25000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Chair1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_0Chair1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench1_0Stand1" type="Node3D" parent="."]
 position = Vector3(5.58000, 0.98000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Stand1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench1_0Monitor1" type="Node3D" parent="."]
 position = Vector3(5.58000, 1.24000, -1.45000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Monitor1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench1_0Screen1" type="Node3D" parent="."]
 position = Vector3(5.58000, 1.24000, -1.40000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Screen1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench1_0Keyboard1" type="Node3D" parent="."]
 position = Vector3(5.58000, 0.92000, -1.02000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_0Keyboard1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench1_1" type="StaticBody3D" parent="."]
 position = Vector3(4.80000, 0.82000, 2.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1"]
-mesh = SubResource("BoxMesh_32")
+mesh = SubResource("BoxMesh_31")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_1"]
-shape = SubResource("BoxShape3D_33")
+shape = SubResource("BoxShape3D_32")
 
 [node name="Bench1_1Leg-1" type="StaticBody3D" parent="."]
 position = Vector3(3.50000, 0.37000, 2.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Leg-1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_1Leg-1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench1_1Leg1" type="StaticBody3D" parent="."]
 position = Vector3(6.10000, 0.37000, 2.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Leg1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_1Leg1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench1_1Chair-1" type="StaticBody3D" parent="."]
 position = Vector3(4.02000, 0.42000, 2.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Chair-1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_1Chair-1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench1_1Stand-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 0.98000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Stand-1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench1_1Monitor-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 1.24000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Monitor-1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench1_1Screen-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 1.24000, 1.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Screen-1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench1_1Keyboard-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 0.92000, 2.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Keyboard-1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench1_1Chair1" type="StaticBody3D" parent="."]
 position = Vector3(5.58000, 0.42000, 2.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Chair1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_1Chair1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench1_1Stand1" type="Node3D" parent="."]
 position = Vector3(5.58000, 0.98000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Stand1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench1_1Monitor1" type="Node3D" parent="."]
 position = Vector3(5.58000, 1.24000, 1.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Monitor1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench1_1Screen1" type="Node3D" parent="."]
 position = Vector3(5.58000, 1.24000, 1.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Screen1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench1_1Keyboard1" type="Node3D" parent="."]
 position = Vector3(5.58000, 0.92000, 2.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_1Keyboard1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench1_2" type="StaticBody3D" parent="."]
 position = Vector3(4.80000, 0.82000, 5.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2"]
-mesh = SubResource("BoxMesh_32")
+mesh = SubResource("BoxMesh_31")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_2"]
-shape = SubResource("BoxShape3D_33")
+shape = SubResource("BoxShape3D_32")
 
 [node name="Bench1_2Leg-1" type="StaticBody3D" parent="."]
 position = Vector3(3.50000, 0.37000, 5.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Leg-1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_2Leg-1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench1_2Leg1" type="StaticBody3D" parent="."]
 position = Vector3(6.10000, 0.37000, 5.00000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Leg1"]
-mesh = SubResource("BoxMesh_34")
+mesh = SubResource("BoxMesh_33")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_2Leg1"]
-shape = SubResource("BoxShape3D_35")
+shape = SubResource("BoxShape3D_34")
 
 [node name="Bench1_2Chair-1" type="StaticBody3D" parent="."]
 position = Vector3(4.02000, 0.42000, 5.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Chair-1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_2Chair-1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench1_2Stand-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 0.98000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Stand-1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench1_2Monitor-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 1.24000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Monitor-1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench1_2Screen-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 1.24000, 4.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Screen-1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench1_2Keyboard-1" type="Node3D" parent="."]
 position = Vector3(4.02000, 0.92000, 5.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Keyboard-1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="Bench1_2Chair1" type="StaticBody3D" parent="."]
 position = Vector3(5.58000, 0.42000, 5.95000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Chair1"]
-mesh = SubResource("BoxMesh_36")
+mesh = SubResource("BoxMesh_35")
 
 [node name="Collision" type="CollisionShape3D" parent="Bench1_2Chair1"]
-shape = SubResource("BoxShape3D_37")
+shape = SubResource("BoxShape3D_36")
 
 [node name="Bench1_2Stand1" type="Node3D" parent="."]
 position = Vector3(5.58000, 0.98000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Stand1"]
-mesh = SubResource("BoxMesh_38")
+mesh = SubResource("BoxMesh_37")
 
 [node name="Bench1_2Monitor1" type="Node3D" parent="."]
 position = Vector3(5.58000, 1.24000, 4.75000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Monitor1"]
-mesh = SubResource("BoxMesh_39")
+mesh = SubResource("BoxMesh_38")
 
 [node name="Bench1_2Screen1" type="Node3D" parent="."]
 position = Vector3(5.58000, 1.24000, 4.80000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Screen1"]
-mesh = SubResource("BoxMesh_40")
+mesh = SubResource("BoxMesh_39")
 
 [node name="Bench1_2Keyboard1" type="Node3D" parent="."]
 position = Vector3(5.58000, 0.92000, 5.18000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Bench1_2Keyboard1"]
-mesh = SubResource("BoxMesh_41")
+mesh = SubResource("BoxMesh_40")
 
 [node name="InstructorDesk" type="StaticBody3D" parent="."]
 position = Vector3(0.00000, 0.85000, -7.60000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="InstructorDesk"]
-mesh = SubResource("BoxMesh_42")
+mesh = SubResource("BoxMesh_41")
 
 [node name="Collision" type="CollisionShape3D" parent="InstructorDesk"]
-shape = SubResource("BoxShape3D_43")
+shape = SubResource("BoxShape3D_42")
 
 [node name="InstructorDeskLeg" type="StaticBody3D" parent="."]
 position = Vector3(0.00000, 0.40000, -7.60000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="InstructorDeskLeg"]
-mesh = SubResource("BoxMesh_44")
+mesh = SubResource("BoxMesh_43")
 
 [node name="Collision" type="CollisionShape3D" parent="InstructorDeskLeg"]
-shape = SubResource("BoxShape3D_45")
+shape = SubResource("BoxShape3D_44")
 
 [node name="LabInstructor" parent="." instance=ExtResource("staff_model")]
 position = Vector3(0, 0, -5.4)
@@ -1262,21 +1248,21 @@ position = Vector3(0.00000, 1.56000, 0.23500)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="LabInstructor/Model/Glasses"]
-mesh = SubResource("BoxMesh_46")
+mesh = SubResource("BoxMesh_45")
 
 [node name="InstructorNotebook" type="Node3D" parent="."]
 position = Vector3(-0.65000, 0.98000, -7.60000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="InstructorNotebook"]
-mesh = SubResource("BoxMesh_48")
+mesh = SubResource("BoxMesh_47")
 
 [node name="InstructorCup" type="Node3D" parent="."]
 position = Vector3(0.95000, 1.08000, -7.55000)
 rotation = Vector3(0, 0, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="InstructorCup"]
-mesh = SubResource("BoxMesh_49")
+mesh = SubResource("BoxMesh_48")
 
 [node name="Workstation" parent="." instance=ExtResource("marker")]
 position = Vector3(-2.20000, 0.10000, -1.00000)

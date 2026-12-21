@@ -4,6 +4,7 @@ extends RefCounted
 const TRACKED_SKILLS := [
 	"academics",
 	"math",
+	"science",
 	"discipline",
 	"programming",
 	"electronics",

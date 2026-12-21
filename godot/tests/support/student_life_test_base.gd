@@ -118,17 +118,41 @@ func test_campus_rooms(use_touch: bool) -> void:
 	await act(use_touch)
 	check(game.session.location == "campus" and player.position.distance_to(Vector3(18.0, 0, -1.8)) < .5, "Leaving Programming Lab returns to ProgrammingLabReturn")
 
-	# Electronics Lab entry, practice, and exit.
-	await approach(Vector3(6.5, .1, 12.2))
+	# Electronics Lab (North Building N305) entry, practice, and exit.
+	await approach(Vector3(18.0, .1, 3.75))
 	await act(use_touch)
-	check(game.session.location == "electronics_lab", "Electronics Lab portal enters the Electronics Lab")
+	check(game.session.location == "electronics_lab", "Electronics Lab portal enters the Electronics Lab (N305)")
 	await approach(Vector3(-2.0, .1, -1.5))
 	await act(use_touch)
 	check(game.session.skills.get_xp("electronics") == 15 and game.session.energy == 70, "Electronics Lab workbench grants +15 electronics XP and costs 15 energy")
 	await cancel(use_touch)
 	await approach(Vector3(0, .1, 6.0))
 	await act(use_touch)
-	check(game.session.location == "campus" and player.position.distance_to(Vector3(6.5, 0, 12.2)) < .5, "Leaving Electronics Lab returns to ElectronicsLabReturn")
+	check(game.session.location == "campus" and player.position.distance_to(Vector3(18.0, 0, 3.75)) < .5, "Leaving Electronics Lab returns to ElectronicsLabReturn on North Building arcade")
+
+	# Chemistry Lab (North Building N401) entry, practice, and exit.
+	await approach(Vector3(18.0, .1, -12.75))
+	await act(use_touch)
+	check(game.session.location == "chemistry_lab", "Chemistry Lab portal enters the Chemistry Lab (N401)")
+	await approach(Vector3(-2.0, .1, -1.5))
+	await act(use_touch)
+	check(game.session.skills.get_xp("science") == 15 and game.session.energy == 55, "Chemistry Lab wet bench grants +15 science XP and costs 15 energy")
+	await cancel(use_touch)
+	await approach(Vector3(0, .1, 6.0))
+	await act(use_touch)
+	check(game.session.location == "campus" and player.position.distance_to(Vector3(18.0, 0, -12.75)) < .5, "Leaving Chemistry Lab returns to ChemistryLabReturn on North Building arcade")
+
+	# Physics Lab (West Building W312) entry, practice, and exit.
+	await approach(Vector3(12.0, .1, -34.2))
+	await act(use_touch)
+	check(game.session.location == "physics_lab", "Physics Lab portal enters the Physics Lab (W312)")
+	await approach(Vector3(-2.0, .1, -1.5))
+	await act(use_touch)
+	check(game.session.skills.get_xp("science") == 30 and game.session.energy == 40, "Physics Lab apparatus bench grants +15 science XP and costs 15 energy")
+	await cancel(use_touch)
+	await approach(Vector3(0, .1, 6.0))
+	await act(use_touch)
+	check(game.session.location == "campus" and player.position.distance_to(Vector3(12.0, 0, -34.2)) < .5, "Leaving Physics Lab returns to PhysicsLabReturn at West Building")
 
 	# Library entry, quiet study, and exit.
 	await approach(Vector3(-18.0, .1, -12.75))
@@ -136,7 +160,7 @@ func test_campus_rooms(use_touch: bool) -> void:
 	check(game.session.location == "library", "Library portal enters the Library")
 	await approach(Vector3(-2.0, .1, -1.5))
 	await act(use_touch)
-	check(game.session.skills.get_xp("academics") == 10 and game.session.skills.get_xp("discipline") == 5 and game.session.energy == 60, "Library study grants +10 academics XP and +5 discipline XP for 10 energy")
+	check(game.session.skills.get_xp("academics") == 10 and game.session.skills.get_xp("discipline") == 5 and game.session.energy == 30, "Library study grants +10 academics XP and +5 discipline XP for 10 energy")
 	await cancel(use_touch)
 	await approach(Vector3(0, .1, 6.0))
 	await act(use_touch)
@@ -149,8 +173,8 @@ func test_campus_rooms(use_touch: bool) -> void:
 	check(game.session.location == "campus" and campus.dialogue_open and campus.hud.dialogue.text.contains("Student ID"), "Unadmitted student is rejected at Programming Lab portal")
 	await cancel(use_touch)
 
-	# Direct scene entry guard for all 3 rooms.
-	for scene_path in ["res://scenes/programming_lab.tscn", "res://scenes/electronics_lab.tscn", "res://scenes/library.tscn"]:
+	# Direct scene entry guard for all campus interior rooms.
+	for scene_path in ["res://scenes/programming_lab.tscn", "res://scenes/electronics_lab.tscn", "res://scenes/chemistry_lab.tscn", "res://scenes/physics_lab.tscn", "res://scenes/library.tscn"]:
 		await reset_day()
 		game.level.controls.clear_controls()
 		game.free()
@@ -178,8 +202,8 @@ func test_academics_flow(use_touch: bool) -> void:
 	await approach(Vector3(0, .1, 6.0))
 	await act(use_touch)
 
-	# Non-scheduled class on Monday in Electronics Lab gives clear feedback.
-	await approach(Vector3(6.5, .1, 12.2))
+	# Non-scheduled class on Monday in Electronics Lab (North Building N305) gives clear feedback.
+	await approach(Vector3(18.0, .1, 3.75))
 	await act(use_touch)
 	await approach(Vector3(0, .1, -4.0))
 	await act(use_touch)

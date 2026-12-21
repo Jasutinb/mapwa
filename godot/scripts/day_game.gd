@@ -10,19 +10,25 @@ const CLASSROOM = preload("res://scenes/classroom_level.tscn")
 const CAFETERIA = preload("res://scenes/cafeteria_level.tscn")
 const PROGRAMMING_LAB = preload("res://scenes/programming_lab_level.tscn")
 const ELECTRONICS_LAB = preload("res://scenes/electronics_lab_level.tscn")
+const CHEMISTRY_LAB = preload("res://scenes/chemistry_lab_level.tscn")
+const PHYSICS_LAB = preload("res://scenes/physics_lab_level.tscn")
 const LIBRARY = preload("res://scenes/library_level.tscn")
 const CAMPUS_ACTIVITIES = preload("res://scenes/campus_activities.tscn")
 const InventoryPanel = preload("res://scenes/inventory_panel.tscn")
 const StudentPlanner = preload("res://scenes/student_planner.tscn")
+const WhiteboardPanel = preload("res://scenes/whiteboard_panel.tscn")
 const CampusAdmission = preload("res://scripts/campus_admission.gd")
 const HomeEquipment = preload("res://scenes/home_equipment.tscn")
 const PauseMenu = preload("res://scenes/pause_menu.tscn")
+const WebVerifyBridge = preload("res://scripts/web_verify_bridge.gd")
 
 const ROOM_RETURN_MARKERS := {
 	"classroom": "ClassroomReturn",
 	"cafeteria": "CafeteriaReturn",
 	"programming_lab": "ProgrammingLabReturn",
 	"electronics_lab": "ElectronicsLabReturn",
+	"chemistry_lab": "ChemistryLabReturn",
+	"physics_lab": "PhysicsLabReturn",
 	"library": "LibraryReturn",
 }
 
@@ -31,23 +37,33 @@ const ROOM_ENTRY_ACTIONS := {
 	"enter_cafeteria": {"room": "cafeteria", "label": "The Cafeteria"},
 	"enter_programming_lab": {"room": "programming_lab", "label": "The Programming Lab"},
 	"enter_electronics_lab": {"room": "electronics_lab", "label": "The Electronics Lab"},
+	"enter_chemistry_lab": {"room": "chemistry_lab", "label": "The Chemistry Lab"},
+	"enter_physics_lab": {"room": "physics_lab", "label": "The Physics Lab"},
 	"enter_library": {"room": "library", "label": "The Library"},
 }
 
 var inventory_panel: Control
 var planner_panel: Control
+var whiteboard_panel: Control
 var pause_menu: Control
 
 var session := DaySession.new()
 var level: ExplorationLevel
 var transitioning := false
-@export_enum("home", "intramuros", "campus", "classroom", "cafeteria", "programming_lab", "electronics_lab", "library") var starting_location := "home"
+@export_enum("home", "intramuros", "campus", "classroom", "cafeteria", "programming_lab", "electronics_lab", "chemistry_lab", "physics_lab", "library") var starting_location := "home"
 var arriving_from_campus := false
 var returning_from_room := ""
 var pending_confirmation := ""
+var active_whiteboard_course := ""
+var _hidden_whiteboard_nodes: Array[Node3D] = []
+var _web_verify: Node
 
 func _ready() -> void:
+	_web_verify = WebVerifyBridge.new()
+	add_child(_web_verify)
+	_web_verify.configure_from_url(self)
 	session.location = starting_location
+	_web_verify.apply_initial_session(session)
 	if session.is_campus_room(session.location) and not session.can_enter_campus():
 		session.location = "campus"
 	_enter_location()
@@ -61,6 +77,8 @@ func _enter_location() -> void:
 		remove_child(level)
 		level.queue_free()
 	pending_confirmation = ""
+	active_whiteboard_course = ""
+	_hidden_whiteboard_nodes.clear()
 	match session.location:
 		"home": level = HOME.instantiate()
 		"intramuros": level = INTRAMUROS.instantiate()
@@ -69,6 +87,8 @@ func _enter_location() -> void:
 		"cafeteria": level = CAFETERIA.instantiate()
 		"programming_lab": level = PROGRAMMING_LAB.instantiate()
 		"electronics_lab": level = ELECTRONICS_LAB.instantiate()
+		"chemistry_lab": level = CHEMISTRY_LAB.instantiate()
+		"physics_lab": level = PHYSICS_LAB.instantiate()
 		"library": level = LIBRARY.instantiate()
 	if session.location == "intramuros" and arriving_from_campus:
 		level.get_node("World/Spawn").position = level.get_node("World/CampusSpawn").position
@@ -109,6 +129,22 @@ func _enter_location() -> void:
 	planner_panel.close_requested.connect(_close_planner)
 	level.controls.input_mode_changed.connect(planner_panel.show_input_mode)
 	planner_panel.show_input_mode(level.controls.touch_visible)
+	whiteboard_panel = WhiteboardPanel.instantiate()
+	level.hud.add_child(whiteboard_panel)
+	level.controls.whiteboard_selected.connect(whiteboard_panel.select_choice)
+	level.controls.whiteboard_stepped.connect(whiteboard_panel.step_choice)
+	level.controls.whiteboard_submitted.connect(whiteboard_panel.submit_selected)
+	level.controls.whiteboard_next.connect(whiteboard_panel.request_next)
+	level.controls.whiteboard_course_stepped.connect(whiteboard_panel.step_course)
+	level.controls.whiteboard_closed.connect(_close_whiteboard)
+	level.controls.whiteboard_touched.connect(whiteboard_panel.touch_at)
+	level.controls.whiteboard_clicked.connect(whiteboard_panel.click_board_at)
+	whiteboard_panel.answer_submitted.connect(_on_whiteboard_answer_submitted)
+	whiteboard_panel.next_requested.connect(_on_whiteboard_next_requested)
+	whiteboard_panel.course_selected.connect(_on_whiteboard_course_selected)
+	whiteboard_panel.close_requested.connect(_close_whiteboard)
+	level.controls.input_mode_changed.connect(whiteboard_panel.show_input_mode)
+	whiteboard_panel.show_input_mode(level.controls.touch_visible)
 	pause_menu = PauseMenu.instantiate()
 	level.hud.add_child(pause_menu)
 	level.controls.pause_enabled = true
@@ -116,6 +152,8 @@ func _enter_location() -> void:
 	pause_menu.close_requested.connect(_close_pause)
 	level.controls.input_mode_changed.connect(pause_menu.show_input_mode)
 	level.hud.show_input_mode(level.controls.touch_visible)
+	if is_instance_valid(_web_verify):
+		_web_verify.apply_initial_spawn(level)
 	_refresh_hud()
 	transitioning = false
 
@@ -134,6 +172,9 @@ func _refresh_hud() -> void:
 		var calculator := level.world.get_node_or_null("AlexCalculator")
 		if calculator != null:
 			calculator.visible = session.should_show_alex_calculator()
+	var board := level.world.get_node_or_null("WhiteboardProp")
+	if board != null and board.has_method("apply_summary"):
+		board.call("apply_summary", session.whiteboard_wall_summary(active_whiteboard_course))
 
 func _on_action_requested(action_id: String) -> void:
 	if transitioning:
@@ -182,6 +223,15 @@ func _on_action_requested(action_id: String) -> void:
 		"lab_electronics":
 			message = session.practice_electronics_lab()
 			activity_pose = "practice"
+		"lab_chemistry":
+			message = session.practice_chemistry_lab()
+			activity_pose = "practice"
+		"lab_physics":
+			message = session.practice_physics_lab()
+			activity_pose = "practice"
+		"whiteboard":
+			_open_whiteboard()
+			return
 		"library_study":
 			message = session.study_library()
 			activity_pose = "study"
@@ -261,7 +311,7 @@ func _on_confirmation_accepted() -> void:
 	level.show_message(message)
 
 func _toggle_inventory() -> void:
-	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.planner_active:
+	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.planner_active or level.controls.whiteboard_active:
 		return
 	if inventory_panel.visible:
 		_close_inventory()
@@ -269,7 +319,7 @@ func _toggle_inventory() -> void:
 	_open_inventory()
 
 func _open_inventory(storing := false) -> void:
-	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.planner_active:
+	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.planner_active or level.controls.whiteboard_active:
 		return
 	level.controls.clear_controls()
 	level.controls.inventory_active = true
@@ -294,7 +344,7 @@ func _use_inventory_item(item_id: String) -> void:
 	_refresh_hud()
 
 func _toggle_planner() -> void:
-	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.inventory_active:
+	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.inventory_active or level.controls.whiteboard_active:
 		return
 	if planner_panel.visible:
 		_close_planner()
@@ -317,8 +367,96 @@ func _close_planner() -> void:
 	level.player.movement_locked = false
 	level.interaction_lockout = 0.18
 
+func _set_whiteboard_world_chrome_visible(show_chrome: bool) -> void:
+	var presentation := level.hud.get_node_or_null("Presentation")
+	if presentation != null:
+		presentation.visible = show_chrome
+	if is_instance_valid(level.player) and is_instance_valid(level.player.model):
+		level.player.model.visible = show_chrome
+	if not show_chrome:
+		_hidden_whiteboard_nodes.clear()
+		for target in get_tree().get_nodes_in_group("interactable"):
+			if not level.world.is_ancestor_of(target):
+				continue
+			for child_name in ["Marker", "Label"]:
+				var child := target.get_node_or_null(child_name)
+				if child is Node3D and child.visible:
+					child.visible = false
+					_hidden_whiteboard_nodes.append(child)
+	else:
+		for node in _hidden_whiteboard_nodes:
+			if is_instance_valid(node):
+				node.visible = true
+		_hidden_whiteboard_nodes.clear()
+
+func _open_whiteboard() -> void:
+	if transitioning or level.dialogue_open or level.controls.pause_active or level.controls.inventory_active or level.controls.planner_active or level.controls.whiteboard_active:
+		return
+	var data := session.whiteboard_data(active_whiteboard_course)
+	if data.is_empty():
+		level.show_message("No whiteboard here.")
+		return
+	active_whiteboard_course = String(data.get("active_course", ""))
+	level.controls.clear_controls()
+	level.controls.whiteboard_active = true
+	level.controls.queue_redraw()
+	level.player.movement_locked = true
+	level.player.velocity.x = 0
+	level.player.velocity.z = 0
+	level.hud.show_interaction("", "")
+	var board := level.world.get_node_or_null("WhiteboardProp")
+	whiteboard_panel.bind_board(board)
+	if board != null:
+		_set_whiteboard_world_chrome_visible(false)
+		if board.has_method("set_focused"):
+			board.call("set_focused", true)
+		if board.has_method("focus_camera"):
+			board.call("focus_camera", level.player.camera)
+	whiteboard_panel.open(data)
+
+func _close_whiteboard() -> void:
+	if not whiteboard_panel.visible:
+		return
+	whiteboard_panel.hide()
+	var board := level.world.get_node_or_null("WhiteboardProp")
+	if board != null:
+		if board.has_method("set_focused"):
+			board.call("set_focused", false)
+		if board.has_method("release_camera"):
+			board.call("release_camera", level.player.camera)
+		_set_whiteboard_world_chrome_visible(true)
+	whiteboard_panel.bind_board(null)
+	level.controls.whiteboard_active = false
+	level.controls.clear_controls()
+	level.player.movement_locked = false
+	level.interaction_lockout = 0.18
+	_refresh_hud()
+
+func _on_whiteboard_answer_submitted(course: String, choice_index: int) -> void:
+	active_whiteboard_course = course
+	var result := session.submit_whiteboard_answer(course, choice_index)
+	var updated := session.whiteboard_data(course)
+	if not updated.is_empty():
+		whiteboard_panel.update_data(updated)
+	whiteboard_panel.show_feedback(result)
+	_refresh_hud()
+
+func _on_whiteboard_next_requested(course: String) -> void:
+	active_whiteboard_course = course
+	var updated := session.next_whiteboard_problem(course)
+	if not updated.is_empty():
+		whiteboard_panel.update_data(updated)
+	_refresh_hud()
+
+func _on_whiteboard_course_selected(course: String) -> void:
+	active_whiteboard_course = course
+	var updated := session.whiteboard_data(course)
+	if not updated.is_empty():
+		whiteboard_panel.update_data(updated)
+	_refresh_hud()
+
 func _toggle_pause() -> void:
-	if transitioning or level.dialogue_open or level.controls.inventory_active or level.controls.planner_active:
+	if transitioning or level.dialogue_open or level.controls.inventory_active or level.controls.planner_active or level.controls.whiteboard_active:
 		return
 	if pause_menu.visible:
 		_close_pause()
