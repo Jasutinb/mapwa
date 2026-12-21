@@ -599,7 +599,7 @@ default_status = "Daily bonus: +5 XP"
 position = Vector3(3.40000, 0.10000, -7.60000)
 script = ExtResource("action")
 action_id = "whiteboard"
-display_name = "Whiteboard / solve Electronics problem"
+display_name = "Whiteboard"
 
 [node name="Bench-1_0" type="StaticBody3D" parent="."]
 position = Vector3(-4.80000, 0.82000, -1.20000)

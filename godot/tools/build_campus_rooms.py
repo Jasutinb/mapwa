@@ -115,7 +115,7 @@ def build_programming_lab():
         scene,
         "PROGRAMMING LAB (N302)",
         "Code · Test · Debug — solve a quick Programming problem.",
-        "Whiteboard / solve Programming problem",
+        "Whiteboard",
     )
     # Benches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
     for side in [-1, 1]:
@@ -158,7 +158,7 @@ def build_electronics_lab():
         scene,
         "ELECTRONICS LAB (N305)",
         "Measure · Wire · Verify — solve a quick Electronics problem.",
-        "Whiteboard / solve Electronics problem",
+        "Whiteboard",
     )
     # Workbenches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
     for side in [-1, 1]:
@@ -254,7 +254,7 @@ def build_chemistry_lab():
         scene,
         "CHEMISTRY LAB (N401)",
         "Measure · Titrate · Balance — solve a quick Chemistry problem.",
-        "Whiteboard / solve Chemistry problem",
+        "Whiteboard",
     )
     # Wet lab benches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
     for side in [-1, 1]:
@@ -293,7 +293,7 @@ def build_physics_lab():
         scene,
         "PHYSICS LAB (W312)",
         "Observe · Measure · Model — solve a quick Physics problem.",
-        "Whiteboard / solve Physics problem",
+        "Whiteboard",
     )
     # Apparatus benches sit at x = +/-4.8 (spanning |x| in [3.2, 6.4]), keeping central aisle clear.
     for side in [-1, 1]:

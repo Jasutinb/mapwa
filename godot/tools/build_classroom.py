@@ -49,7 +49,7 @@ def build():
         'default_prompt = "Solve quick Academics, Math, or GED board problems."\n'
         'default_status = "Daily bonus: +5 XP per course"'
     ))
-    action(scene, "Whiteboard", (3.4, .1, -7.6), "whiteboard", "Whiteboard / solve Lecture problems")
+    action(scene, "Whiteboard", (3.4, .1, -7.6), "whiteboard", "Whiteboard")
     # Central and outside aisles stay clear; each furniture piece has real collision.
     for side in [-1, 1]:
         for index, z in enumerate([-1.5, 2, 5.5]):
