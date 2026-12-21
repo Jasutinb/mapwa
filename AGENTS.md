@@ -17,6 +17,11 @@ Implement desktop/touch parity in `godot/scripts/exploration_input.gd` and test
 both paths in `godot/tests/test_movement_pc.gd` and the other focused desktop and
 touch test suites in `godot/tests/`.
 
+### Player-facing wording
+
+Keep wordings on any part of the game simple and easy to comprehend. Do not
+bombard the users with useless words.
+
 ### Godot design guidance
 
 Use [the Godot best-practices review](godot/docs/best-practices-review.md) as
