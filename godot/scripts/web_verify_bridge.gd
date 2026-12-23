@@ -14,10 +14,21 @@ const ALLOWED_ROOMS := [
 	"library",
 ]
 
+const NEAR_SPOTS := {
+	"whiteboard": Vector3(3.4, 0.1, -7.0),
+	"guard": Vector3(-20.0, 0.1, 32.8),
+	"admin": Vector3(-7.0, 0.1, 38.0),
+	"vendor": Vector3(0.0, 0.1, -3.5),
+	"study": Vector3(-1.6, 0.1, -1.2),
+	"bed": Vector3(-1.8, 0.1, -8.5),
+}
+
 var enabled := false
 var start_room := ""
 var start_admitted := false
 var start_near := ""
+var start_energy := -1
+var start_money := -1
 var _game: Node
 
 func _ready() -> void:
@@ -37,7 +48,9 @@ func configure_from_url(game: Node) -> void:
 				verify: p.get('verify') || '',
 				room: p.get('room') || '',
 				admitted: p.get('admitted') || '',
-				near: p.get('near') || ''
+				near: p.get('near') || '',
+				energy: p.get('energy') || '',
+				money: p.get('money') || ''
 			});
 		})()
 	""", true))
@@ -51,7 +64,15 @@ func configure_from_url(game: Node) -> void:
 	if room in ALLOWED_ROOMS:
 		start_room = room
 	start_admitted = String(parsed.get("admitted", "")) == "1"
-	start_near = String(parsed.get("near", ""))
+	var near := String(parsed.get("near", ""))
+	if NEAR_SPOTS.has(near):
+		start_near = near
+	var energy_str := String(parsed.get("energy", ""))
+	if energy_str.is_valid_int():
+		start_energy = clampi(energy_str.to_int(), 0, 100)
+	var money_str := String(parsed.get("money", ""))
+	if money_str.is_valid_int():
+		start_money = clampi(money_str.to_int(), 0, 10000)
 
 func apply_initial_session(session: RefCounted) -> void:
 	if not enabled:
@@ -60,12 +81,16 @@ func apply_initial_session(session: RefCounted) -> void:
 		session.inventory.add("student_id")
 	if not start_room.is_empty():
 		session.location = start_room
+	if start_energy >= 0:
+		session.energy = start_energy
+	if start_money >= 0:
+		session.money = start_money
 
 func apply_initial_spawn(level: Node3D) -> void:
 	if not enabled or start_near.is_empty():
 		return
-	if start_near == "whiteboard" and is_instance_valid(level.player):
-		level.player.position = Vector3(3.4, 0.1, -7.0)
+	if NEAR_SPOTS.has(start_near) and is_instance_valid(level.player):
+		level.player.position = NEAR_SPOTS[start_near]
 		level.player.camera_pivot.rotation.y = 0.0
 		level.player.spring.rotation.x = -0.12
 	start_near = ""
@@ -110,11 +135,16 @@ func publish_state() -> void:
 		"day": session.day,
 		"energy": session.energy,
 		"money": session.money,
+		"can_enter_campus": session.can_enter_campus(),
 		"nearby": level.nearby.action_id if is_instance_valid(level.nearby) else "",
 		"touch_visible": level.controls.touch_visible,
+		"dialogue_open": level.dialogue_open,
+		"confirmation_open": level.confirmation_open,
+		"dialogue_text": level.hud.dialogue_text if is_instance_valid(level.hud) else "",
 		"planner_open": is_instance_valid(_game.planner_panel) and _game.planner_panel.visible,
 		"inventory_open": is_instance_valid(_game.inventory_panel) and _game.inventory_panel.visible,
 		"pause_open": is_instance_valid(_game.pause_menu) and _game.pause_menu.visible,
+		"has_whiteboard": is_instance_valid(board),
 		"whiteboard_open": is_instance_valid(wb) and wb.visible,
 		"whiteboard_course": active_course,
 		"whiteboard_selected": wb.selected_choice if is_instance_valid(wb) else -1,
@@ -133,9 +163,13 @@ func publish_state() -> void:
 			"science": session.skills.get_xp("science"),
 			"programming": session.skills.get_xp("programming"),
 			"electronics": session.skills.get_xp("electronics"),
+			"discipline": session.skills.get_xp("discipline"),
+			"finance": session.skills.get_xp("finance"),
+			"health": session.skills.get_xp("health"),
 		},
 		"ui": {
 			"act": _pt(level.controls.interact_center()),
+			"cancel": _pt(level.controls.cancel_center()),
 			"planner": _pt(level.controls.planner_center()),
 			"inventory": _pt(level.controls.inventory_center()),
 			"menu": _pt(level.controls.menu_center()),
