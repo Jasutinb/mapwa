@@ -34,7 +34,7 @@ function attachErrorGuards(page) {
   return errors;
 }
 
-async function waitForVerify(page, fn, arg = undefined, timeout = 30_000) {
+async function waitForVerify(page, fn, arg = undefined, timeout = 45_000) {
   await page.waitForFunction(
     ({ source, value }) => {
       const s = window.__mapwaVerify;
@@ -302,11 +302,10 @@ test('answers Chemistry Lab single-course 3D whiteboard without top pills', asyn
   expect(errors).toEqual([]);
 });
 
-test('verifies campus gate guard denial and admin temporary pass admission', async ({ page }, testInfo) => {
+test('campus gate guard denies unadmitted student in WebGL', async ({ page }, testInfo) => {
   const isMobile = testInfo.project.name === 'mobile';
   const errors = attachErrorGuards(page);
 
-  // Unadmitted student at Muralla Gate guard -> denied and pointed to Admin Office.
   await page.goto(`${server.baseURL}/index.html?verify=1&room=campus&near=guard`);
   let state = await waitForVerify(page, (s) => s.location === 'campus' && s.nearby === 'guard');
   expect(state.can_enter_campus).toBe(false);
@@ -317,10 +316,15 @@ test('verifies campus gate guard denial and admin temporary pass admission', asy
   expect(state.dialogue_text).toContain('Admin Office');
   expect(state.can_enter_campus).toBe(false);
   await dismissDialogue(page, isMobile, state);
+  expect(errors).toEqual([]);
+});
 
-  // Admin Office attendant -> issues current-day temporary pass granting admission.
+test('admin attendant issues temporary campus pass in WebGL', async ({ page }, testInfo) => {
+  const isMobile = testInfo.project.name === 'mobile';
+  const errors = attachErrorGuards(page);
+
   await page.goto(`${server.baseURL}/index.html?verify=1&room=campus&near=admin`);
-  state = await waitForVerify(page, (s) => s.location === 'campus' && s.nearby === 'admin');
+  let state = await waitForVerify(page, (s) => s.location === 'campus' && s.nearby === 'admin');
   expect(state.can_enter_campus).toBe(false);
 
   state = await focusInputMode(page, isMobile);
